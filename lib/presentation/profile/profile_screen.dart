@@ -756,6 +756,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                         'self': [option['code']],
                       }),
                       selectedColor: AppColors.colorContentDefault,
+                      checkmarkColor: AppColors.colorContentInverse,
                       labelStyle: AppType.styles['text-body-sm']?.copyWith(
                         color: selected
                             ? AppColors.colorContentInverse
@@ -782,6 +783,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                       _saveChange(code, {'self': values});
                     },
                     selectedColor: AppColors.colorContentDefault,
+                    checkmarkColor: AppColors.colorContentInverse,
                     labelStyle: AppType.styles['text-body-sm']?.copyWith(
                       color: selected
                           ? AppColors.colorContentInverse
@@ -822,6 +824,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                       _saveChange(code, {'accepted': values});
                     },
                     selectedColor: AppColors.colorContentDefault,
+                    checkmarkColor: AppColors.colorContentInverse,
                     labelStyle: AppType.styles['text-body-sm']?.copyWith(
                       color: selected
                           ? AppColors.colorContentInverse
@@ -943,27 +946,29 @@ class _ProfilePhotosState extends State<_ProfilePhotos> {
       padding: const EdgeInsets.only(bottom: AppSpace.spaceMd),
       child: Column(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.radiusCard),
-            child: AspectRatio(
-              aspectRatio: 0.9,
-              child: FutureBuilder(
-                future: PhotoRepository(widget.repository.api).image(
-                  photo['id'].toString(),
-                  photo['url'].toString(),
-                  widget.repository.token ?? '',
-                ),
-                builder: (context, snapshot) => snapshot.data != null
-                    ? Image.file(snapshot.data!, fit: BoxFit.cover)
-                    : const ColoredBox(
-                        color: AppColors.colorSurfaceMedia,
-                        child: Center(
-                          child: Icon(
-                            Icons.person,
-                            size: AppSize.sizeTargetMin,
+          LayoutBuilder(
+            builder: (context, constraints) => ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.radiusCard),
+              child: AspectRatio(
+                aspectRatio: constraints.maxWidth > 520 ? 1 : 0.9,
+                child: FutureBuilder(
+                  future: PhotoRepository(widget.repository.api).image(
+                    photo['id'].toString(),
+                    photo['url'].toString(),
+                    widget.repository.token ?? '',
+                  ),
+                  builder: (context, snapshot) => snapshot.data != null
+                      ? Image.file(snapshot.data!, fit: BoxFit.cover)
+                      : const ColoredBox(
+                          color: AppColors.colorSurfaceMedia,
+                          child: Center(
+                            child: Icon(
+                              Icons.person,
+                              size: AppSize.sizeTargetMin,
+                            ),
                           ),
                         ),
-                      ),
+                ),
               ),
             ),
           ),

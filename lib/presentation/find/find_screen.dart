@@ -1101,35 +1101,37 @@ class _PhotoCarouselState extends State<PhotoCarousel> {
       padding: const EdgeInsets.only(bottom: AppSpace.spaceMd),
       child: Column(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.radiusCard),
-            child: AspectRatio(
-              aspectRatio: 0.82,
-              child: PageView.builder(
-                itemCount: widget.photos.length,
-                onPageChanged: (value) => setState(() => index = value),
-                itemBuilder: (context, page) {
-                  final photo = widget.photos[page];
-                  return FutureBuilder(
-                    future: PhotoRepository(widget.repository.api).image(
-                      photo['id'].toString(),
-                      photo['url'].toString(),
-                      widget.repository.token ?? '',
-                    ),
-                    builder: (context, snapshot) => snapshot.data != null
-                        ? Image.file(snapshot.data!, fit: BoxFit.cover)
-                        : const ColoredBox(
-                            color: AppColors.colorSurfaceMedia,
-                            child: Center(
-                              child: PhosphorIcon(
-                                PhosphorIconsRegular.image,
-                                size: AppSize.sizeTargetMin,
-                                color: AppColors.colorContentInverse,
+          LayoutBuilder(
+            builder: (context, constraints) => ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.radiusCard),
+              child: AspectRatio(
+                aspectRatio: constraints.maxWidth > 520 ? 1.05 : 0.82,
+                child: PageView.builder(
+                  itemCount: widget.photos.length,
+                  onPageChanged: (value) => setState(() => index = value),
+                  itemBuilder: (context, page) {
+                    final photo = widget.photos[page];
+                    return FutureBuilder(
+                      future: PhotoRepository(widget.repository.api).image(
+                        photo['id'].toString(),
+                        photo['url'].toString(),
+                        widget.repository.token ?? '',
+                      ),
+                      builder: (context, snapshot) => snapshot.data != null
+                          ? Image.file(snapshot.data!, fit: BoxFit.cover)
+                          : const ColoredBox(
+                              color: AppColors.colorSurfaceMedia,
+                              child: Center(
+                                child: PhosphorIcon(
+                                  PhosphorIconsRegular.image,
+                                  size: AppSize.sizeTargetMin,
+                                  color: AppColors.colorContentInverse,
+                                ),
                               ),
                             ),
-                          ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
           ),

@@ -27,4 +27,27 @@ void main() {
   test('limits input to eleven digits', () {
     expect(edit('519900000012345', 15).text, '(51) 99000-0001');
   });
+
+  test('preserves every digit while typing incrementally', () {
+    var value = const TextEditingValue(
+      selection: TextSelection.collapsed(offset: 0),
+    );
+    for (final digit in '51990000001'.split('')) {
+      final raw = value.text.replaceRange(
+        value.selection.baseOffset,
+        value.selection.baseOffset,
+        digit,
+      );
+      value = formatter.formatEditUpdate(
+        value,
+        TextEditingValue(
+          text: raw,
+          selection: TextSelection.collapsed(
+            offset: value.selection.baseOffset + digit.length,
+          ),
+        ),
+      );
+    }
+    expect(value.text, '(51) 99000-0001');
+  });
 }

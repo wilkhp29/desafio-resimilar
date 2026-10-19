@@ -359,10 +359,10 @@ class FindScreenState extends State<FindScreen> {
           PillTabs(
             labels: labels,
             icons: const [
-              PhosphorIconsRegular.user,
+              PhosphorIconsRegular.identificationCard,
               PhosphorIconsRegular.chartBar,
-              PhosphorIconsRegular.listChecks,
-              PhosphorIconsRegular.flag,
+              PhosphorIconsRegular.slidersHorizontal,
+              PhosphorIconsRegular.prohibit,
             ],
             index: _tab,
             onChanged: (index) => setState(() => _tab = index),
@@ -390,6 +390,7 @@ class FindScreenState extends State<FindScreen> {
                   if (_online)
                     SafeArea(
                       top: false,
+                      bottom: false,
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpace.spaceSm),
                         child: Row(

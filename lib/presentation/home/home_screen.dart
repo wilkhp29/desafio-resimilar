@@ -21,32 +21,52 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+class _HomeScreenState extends State<HomeScreen>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   int _selected = 0;
   bool _updateRequired = false;
+  late final AnimationController _tabTransitionController;
   final _findKey = GlobalKey<FindScreenState>();
   final _profileKey = GlobalKey<ProfileScreenState>();
 
   static const _tabs = [
-    (label: 'Encontrar', icon: PhosphorIconsRegular.compass),
-    (label: 'Cartas', icon: PhosphorIconsRegular.envelopeSimple),
+    (label: 'Encontrar', icon: PhosphorIconsRegular.magnifyingGlass),
+    (label: 'Cartas', icon: PhosphorIconsRegular.link),
     (label: 'Conexões', icon: PhosphorIconsRegular.heart),
-    (label: 'Conversas', icon: PhosphorIconsRegular.chatCircleDots),
-    (label: 'Meu perfil', icon: PhosphorIconsRegular.userCircle),
-    (label: 'Interesses', icon: PhosphorIconsRegular.sparkle),
-    (label: 'Mais', icon: PhosphorIconsRegular.list),
+    (label: 'Meu perfil', icon: PhosphorIconsRegular.user),
+    (label: 'Conversas', icon: PhosphorIconsRegular.bookOpen),
+    (label: 'Interesses', icon: PhosphorIconsRegular.gear),
+    (label: 'Mais', icon: PhosphorIconsRegular.bell),
   ];
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _tabTransitionController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+      value: 1,
+    );
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _tabTransitionController.dispose();
     super.dispose();
+  }
+
+  void _selectTab(int index) {
+    if (index == _selected) return;
+    setState(() => _selected = index);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _tabTransitionController.value = 1;
+    } else {
+      _tabTransitionController.forward(from: 0);
+    }
+    if (index == 0) _findKey.currentState?.reload();
+    if (index == 3) _profileKey.currentState?.reload();
   }
 
   @override
@@ -66,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
       if (_updateRequired && mounted) setState(() => _updateRequired = false);
       if (_selected == 0) await _findKey.currentState?.reload();
-      if (_selected == 4) await _profileKey.currentState?.reload();
+      if (_selected == 3) await _profileKey.currentState?.reload();
     } on ApiFailure catch (failure) {
       if (failure.updateRequired && mounted) {
         setState(() => _updateRequired = true);
@@ -91,38 +111,58 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     if (_updateRequired) return const UpdateScreen();
     final textScale = MediaQuery.textScalerOf(context).scale(12) / 12;
+    final tabAnimationDuration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
-            child: IndexedStack(
-              index: _selected,
-              children: [
-                FindScreen(
-                  key: _findKey,
-                  repository: widget.repository,
-                  onUpdateRequired: _requireUpdate,
-                  onLoggedOut: widget.onLoggedOut,
-                  onGoConnections: () => setState(() => _selected = 2),
-                  onGoOutsideScope: () => setState(() => _selected = 6),
+            child: FadeTransition(
+              key: const ValueKey('main-content-transition'),
+              opacity: CurvedAnimation(
+                parent: _tabTransitionController,
+                curve: Curves.easeOutCubic,
+              ),
+              child: SlideTransition(
+                position:
+                    Tween<Offset>(
+                      begin: const Offset(0.018, 0),
+                      end: Offset.zero,
+                    ).animate(
+                      CurvedAnimation(
+                        parent: _tabTransitionController,
+                        curve: Curves.easeOutCubic,
+                      ),
+                    ),
+                child: IndexedStack(
+                  index: _selected,
+                  children: [
+                    FindScreen(
+                      key: _findKey,
+                      repository: widget.repository,
+                      onUpdateRequired: _requireUpdate,
+                      onLoggedOut: widget.onLoggedOut,
+                      onGoConnections: () => _selectTab(2),
+                      onGoOutsideScope: () => _selectTab(6),
+                    ),
+                    _outOfScope('Cartas'),
+                    _outOfScope('Conexões'),
+                    ProfileScreen(
+                      key: _profileKey,
+                      repository: widget.repository,
+                      onLoggedOut: widget.onLoggedOut,
+                      onUpdateRequired: _requireUpdate,
+                      onGoFind: () => _selectTab(0),
+                    ),
+                    _outOfScope('Conversas'),
+                    _outOfScope('Interesses'),
+                    _outOfScope('Mais'),
+                  ],
                 ),
-                _outOfScope('Cartas'),
-                _outOfScope('Conexões'),
-                _outOfScope('Conversas'),
-                ProfileScreen(
-                  key: _profileKey,
-                  repository: widget.repository,
-                  onLoggedOut: widget.onLoggedOut,
-                  onUpdateRequired: _requireUpdate,
-                  onGoFind: () {
-                    setState(() => _selected = 0);
-                    _findKey.currentState?.reload();
-                  },
-                ),
-                _outOfScope('Interesses'),
-                _outOfScope('Mais'),
-              ],
+              ),
             ),
           ),
         ),
@@ -140,86 +180,71 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 child: Row(
                   children: List.generate(_tabs.length, (index) {
                     final selected = _selected == index;
+                    final cellWidth =
+                        MediaQuery.sizeOf(context).width.clamp(0.0, 640.0) /
+                        _tabs.length;
+                    final notchWidth = (cellWidth + 20).clamp(0.0, 76.0);
                     return Expanded(
                       child: Semantics(
                         label: _tabs[index].label,
                         button: true,
                         selected: selected,
                         child: InkWell(
-                          onTap: () {
-                            setState(() => _selected = index);
-                            if (index == 0) _findKey.currentState?.reload();
-                            if (index == 4) _profileKey.currentState?.reload();
-                          },
+                          onTap: () => _selectTab(index),
                           child: SizedBox.expand(
-                            child: selected
-                                ? Stack(
-                                    clipBehavior: Clip.none,
-                                    alignment: Alignment.topCenter,
-                                    children: [
-                                      Positioned(
-                                        top: -AppSpace.spaceXs,
-                                        child: Container(
-                                          width: 52,
-                                          height: 52,
-                                          decoration: BoxDecoration(
-                                            color: AppColors.colorSurfaceRaised,
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color:
-                                                  AppColors.colorBrandDefault,
-                                              width: AppBorder.borderEmphasis,
-                                            ),
-                                          ),
-                                          child: Center(
-                                            child: PhosphorIcon(
-                                              _tabs[index].icon,
-                                              size: AppSize.sizeIconMd,
-                                              color:
-                                                  AppColors.colorBrandDefault,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        left: 0,
-                                        right: 0,
-                                        bottom: AppSpace.space2Xs,
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: Text(
-                                            _tabs[index].label,
-                                            maxLines: 1,
-                                            softWrap: false,
-                                            textAlign: TextAlign.center,
-                                            style: AppType
-                                                .styles['text-caption']
-                                                ?.copyWith(
-                                                  color: AppColors
-                                                      .colorContentInverse,
-                                                ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : Center(
-                                    child: Container(
-                                      width: 36,
-                                      height: 36,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.colorSurfaceDefault,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Center(
-                                        child: PhosphorIcon(
-                                          _tabs[index].icon,
-                                          size: AppSize.sizeIconSm,
-                                          color: AppColors.colorContentDefault,
-                                        ),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              alignment: Alignment.topCenter,
+                              children: [
+                                Positioned(
+                                  top: 0,
+                                  child: AnimatedContainer(
+                                    duration: tabAnimationDuration,
+                                    curve: Curves.easeOutCubic,
+                                    width: selected ? notchWidth : 0,
+                                    height: 68,
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? AppColors.colorSurfaceRaised
+                                          : Colors.transparent,
+                                      borderRadius: const BorderRadius.vertical(
+                                        bottom: Radius.circular(36),
                                       ),
                                     ),
                                   ),
+                                ),
+                                Center(
+                                  child: AnimatedContainer(
+                                    duration: tabAnimationDuration,
+                                    curve: Curves.easeOutCubic,
+                                    width: selected ? 48 : 36,
+                                    height: selected ? 48 : 36,
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? AppColors.colorSurfaceRaised
+                                          : AppColors.colorSurfaceDefault,
+                                      shape: BoxShape.circle,
+                                      border: selected
+                                          ? Border.all(
+                                              color:
+                                                  AppColors.colorBrandDefault,
+                                              width: AppBorder.borderEmphasis,
+                                            )
+                                          : null,
+                                    ),
+                                    child: Center(
+                                      child: PhosphorIcon(
+                                        _tabs[index].icon,
+                                        size: AppSize.sizeIconMd,
+                                        color: selected
+                                            ? AppColors.colorBrandDefault
+                                            : AppColors.colorContentDefault,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

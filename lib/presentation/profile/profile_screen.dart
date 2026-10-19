@@ -432,8 +432,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                 PillTabs(
                   labels: const ['Geral', 'Características'],
                   icons: const [
-                    PhosphorIconsRegular.userCircle,
-                    PhosphorIconsRegular.listChecks,
+                    PhosphorIconsRegular.identificationCard,
+                    PhosphorIconsRegular.slidersHorizontal,
                   ],
                   index: _tab,
                   onChanged: (value) => setState(() => _tab = value),

@@ -1,0 +1,115 @@
+{
+  "$description": "Os onze estilos de texto do Resimilar. PROVISÓRIO: a tabela oficial citada no brief (§4) e nas Regras (§13) não veio no kit. Estes estilos foram medidos nos PDFs das telas e só combinam tokens que já existem na coleção Primitives (família, peso, tamanho e entrelinha). Trocar este arquivo pela tabela oficial quando ela chegar e rodar o gerador de novo. Ver a premissa 2 do README.",
+  "text": {
+    "text-indicator": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.font-family-sans}",
+        "fontWeight": "{font.font-weight-bold}",
+        "fontSize": "{font.font-size-28}",
+        "lineHeight": "{font.line-height-32}"
+      },
+      "$description": "Os dois indicadores gerais do perfil sugerido (Compatibilidade e Similaridade). Medido na 2.2.0.0#1."
+    },
+    "text-title-lg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.font-family-sans}",
+        "fontWeight": "{font.font-weight-bold}",
+        "fontSize": "{font.font-size-24}",
+        "lineHeight": "{font.line-height-32}"
+      },
+      "$description": "Título de tela e de tela de estado. Medido na 1.3.0.0#1, 1.3.1.0#1, 0.1.0.0#1 e 2.1.0.0#1."
+    },
+    "text-title-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.font-family-sans}",
+        "fontWeight": "{font.font-weight-semibold}",
+        "fontSize": "{font.font-size-20}",
+        "lineHeight": "{font.line-height-28}"
+      },
+      "$description": "Nome e idade no perfil e título de seção dentro de uma aba. Medido na 2.2.0.0#1, 2.3.0.0#1, 2.4.0.0#1, 2.9.0.0#1 e 2.2.2.0#1."
+    },
+    "text-title-sm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.font-family-sans}",
+        "fontWeight": "{font.font-weight-semibold}",
+        "fontSize": "{font.font-size-18}",
+        "lineHeight": "{font.line-height-24}"
+      },
+      "$description": "Título de cartão de item e pergunta dos passos da decisão. Medido na 2.4.0.0#1, 5.2.0.0#1 e 2.2.1.0#1."
+    },
+    "text-body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.font-family-sans}",
+        "fontWeight": "{font.font-weight-regular}",
+        "fontSize": "{font.font-size-16}",
+        "lineHeight": "{font.line-height-24}"
+      },
+      "$description": "Texto corrido, descrições, valores e conteúdo de campos. Medido em todas as telas."
+    },
+    "text-body-strong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.font-family-sans}",
+        "fontWeight": "{font.font-weight-semibold}",
+        "fontSize": "{font.font-size-16}",
+        "lineHeight": "{font.line-height-24}"
+      },
+      "$description": "Rótulo de botão e destaque dentro de um texto (ex.: a data da próxima rodada). Medido na 1.3.0.0#1, 2.1.0.0#1 e 2.2.1.0#1."
+    },
+    "text-label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.font-family-sans}",
+        "fontWeight": "{font.font-weight-semibold}",
+        "fontSize": "{font.font-size-14}",
+        "lineHeight": "{font.line-height-20}"
+      },
+      "$description": "Rótulo de campo, de seção e de selo; fichas de opção. Medido na 1.3.0.0#1, 2.2.0.0#1, 2.9.0.0#1 e 5.2.0.0#1."
+    },
+    "text-body-sm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.font-family-sans}",
+        "fontWeight": "{font.font-weight-regular}",
+        "fontSize": "{font.font-size-14}",
+        "lineHeight": "{font.line-height-20}"
+      },
+      "$description": "Texto secundário compacto: rótulo de linha nos cartões de comparação, cabeçalho de tabela. Medido na 2.3.0.0#1 e 2.4.0.0#1."
+    },
+    "text-caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.font-family-sans}",
+        "fontWeight": "{font.font-weight-regular}",
+        "fontSize": "{font.font-size-12}",
+        "lineHeight": "{font.line-height-16}"
+      },
+      "$description": "Legenda de foto, notas de rodapé e textos de apoio. Medido na 1.3.0.0#1, 2.2.0.0#1 e 2.3.0.0#1."
+    },
+    "text-caption-strong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.font-family-sans}",
+        "fontWeight": "{font.font-weight-semibold}",
+        "fontSize": "{font.font-size-12}",
+        "lineHeight": "{font.line-height-16}"
+      },
+      "$description": "Rótulo da aba ativa na faixa de abas. Medido na 2.2.0.0#1, 2.3.0.0#1 e 5.1.0.0#1."
+    },
+    "text-letter": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.font-family-letter}",
+        "fontWeight": "{font.font-weight-regular}",
+        "fontSize": "{font.font-size-17}",
+        "lineHeight": "{font.line-height-28}"
+      },
+      "$description": "Corpo da carta. É o único estilo com a família da carta. Cartas está fora do desafio; o estilo existe para o sistema ficar completo. Tamanho e entrelinha deduzidos dos únicos tokens que nenhuma tela do kit usa (17 e 28)."
+    }
+  }
+}

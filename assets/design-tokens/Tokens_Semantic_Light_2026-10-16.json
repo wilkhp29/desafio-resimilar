@@ -1,0 +1,1265 @@
+{
+  "color": {
+    "surface": {
+      "color-surface-default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8352941274642944,
+            0.8509804010391235,
+            0.886274516582489
+          ],
+          "alpha": 1,
+          "hex": "#D5D9E2"
+        },
+        "$description": "ONDE: fundo de toda tela, atrás dos cartões (nível 1 de 3). Escuro o bastante para separar os cartões brancos (1,41:1) e manter o texto secundário legível sobre ele (4,85:1). NÃO USAR: em cartões ou campos.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:7",
+          "com.figma.scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-surface-default)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:276c82cf116bbae6a51af3f1d1e52862a6d2c352/-1:-1",
+            "targetVariableName": "color/ink-200",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-surface-raised": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1,
+          "hex": "#FFFFFF"
+        },
+        "$description": "ONDE: cartões, listas, barra inferior, faixa de abas, botão negativo (nível 2 de 3). QUANDO: algo se destaca do fundo da tela.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:8",
+          "com.figma.scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-surface-raised)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:cf53240424619d074c12f744b08d98f2e81dbd01/-1:-1",
+            "targetVariableName": "color/ink-0",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-surface-field": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9137254953384399,
+            0.9215686321258545,
+            0.9411764740943909
+          ],
+          "alpha": 1,
+          "hex": "#E9EBF0"
+        },
+        "$description": "ONDE: campos de texto, seletores, área de digitar (nível 3 de 3). QUANDO: algo dentro de um cartão que a pessoa preenche.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:9",
+          "com.figma.scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-surface-field)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:a93861b4a381819c01ec7fbfb0a455b0be893283/-1:-1",
+            "targetVariableName": "color/ink-100",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-surface-inverse": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.08627451211214066,
+            0.125490203499794,
+            0.23529411852359772
+          ],
+          "alpha": 1,
+          "hex": "#16203C"
+        },
+        "$description": "ONDE: barra fixa de bloqueio, barra de “sem internet”. QUANDO: aviso de sistema no topo que explica algo. Texto por cima: color-content-inverse.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:10",
+          "com.figma.scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-surface-inverse)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:4f4f8b0a7a49a146f9c92159b449d00b1c7a3469/-1:-1",
+            "targetVariableName": "color/ink-900",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-surface-media": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7058823704719543,
+            0.729411780834198,
+            0.7843137383460999
+          ],
+          "alpha": 1,
+          "hex": "#B4BAC8"
+        },
+        "$description": "ONDE: espaço de foto ou vídeo enquanto carrega ou quando não há imagem. Um tom mais escuro que o fundo da tela, para continuar visível sobre ele e dentro de cartões. NÃO USAR: como fundo decorativo.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:11",
+          "com.figma.scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-surface-media)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:0f424678ac403a48a99aba69e88e571888f48999/-1:-1",
+            "targetVariableName": "color/ink-300",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      }
+    },
+    "letter": {
+      "color-letter-paper": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9843137264251709,
+            0.9647058844566345,
+            0.9254902005195618
+          ],
+          "alpha": 1,
+          "hex": "#FBF6EC"
+        },
+        "$description": "ONDE: papel da carta, só na tela de Cartas. Não é um fundo de interface: faz parte do conteúdo, como uma foto. NÃO USAR: em nenhuma outra tela.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:12",
+          "com.figma.scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-letter-paper)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:abb09b51325c2bc67e8addbbf18f975ada9c43a2/-1:-1",
+            "targetVariableName": "color/paper-50",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-letter-content": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.08627451211214066,
+            0.125490203499794,
+            0.23529411852359772
+          ],
+          "alpha": 1,
+          "hex": "#16203C"
+        },
+        "$description": "ONDE: texto do corpo da carta, sobre color-letter-paper. NÃO USAR: fora da carta.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:13",
+          "com.figma.scopes": [
+            "TEXT_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-letter-content)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:4f4f8b0a7a49a146f9c92159b449d00b1c7a3469/-1:-1",
+            "targetVariableName": "color/ink-900",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      }
+    },
+    "content": {
+      "color-content-default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.08627451211214066,
+            0.125490203499794,
+            0.23529411852359772
+          ],
+          "alpha": 1,
+          "hex": "#16203C"
+        },
+        "$description": "ONDE: texto principal, títulos, ícones comuns. QUANDO: é o padrão de qualquer texto ou ícone.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:14",
+          "com.figma.scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-content-default)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:4f4f8b0a7a49a146f9c92159b449d00b1c7a3469/-1:-1",
+            "targetVariableName": "color/ink-900",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-content-muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.32156863808631897,
+            0.3529411852359772,
+            0.4470588266849518
+          ],
+          "alpha": 1,
+          "hex": "#525A72"
+        },
+        "$description": "ONDE: texto secundário, datas, notas, placeholder de campo, ícones inativos da barra inferior e das abas. Legível sobre todos os fundos.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:15",
+          "com.figma.scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-content-muted)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:8d04540dc1fdb250487fb89ba696467df7ce9e92/-1:-1",
+            "targetVariableName": "color/ink-600",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-content-inverse": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1,
+          "hex": "#FFFFFF"
+        },
+        "$description": "ONDE: texto e ícones sobre color-surface-inverse.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:16",
+          "com.figma.scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-content-inverse)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:cf53240424619d074c12f744b08d98f2e81dbd01/-1:-1",
+            "targetVariableName": "color/ink-0",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-content-on-brand": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1,
+          "hex": "#FFFFFF"
+        },
+        "$description": "ONDE: texto e ícone dentro do botão principal (sobre color-brand-default).",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:17",
+          "com.figma.scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-content-on-brand)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:cf53240424619d074c12f744b08d98f2e81dbd01/-1:-1",
+            "targetVariableName": "color/ink-0",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      }
+    },
+    "brand": {
+      "color-brand-default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.800000011920929,
+            0.18431372940540314,
+            0.3960784375667572
+          ],
+          "alpha": 1,
+          "hex": "#CC2F65"
+        },
+        "$description": "ONDE: SOMENTE em 3 lugares: fundo do botão principal (incl. “Quero te conhecer”), indicador da aba ativa, ícone da área ativa da barra inferior. NÃO USAR: em selos, percentuais, decoração ou qualquer outro lugar.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:18",
+          "com.figma.scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-brand-default)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:db1fe7a5e8a66bd293c9f09757f78ac16f66d869/-1:-1",
+            "targetVariableName": "color/rose-600",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-brand-pressed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.658823549747467,
+            0.125490203499794,
+            0.30980393290519714
+          ],
+          "alpha": 1,
+          "hex": "#A8204F"
+        },
+        "$description": "ONDE: fundo do botão principal enquanto é tocado.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:19",
+          "com.figma.scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-brand-pressed)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:55ec969995e24f92ece96c87aa1a65bc80dd0190/-1:-1",
+            "targetVariableName": "color/rose-700",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      }
+    },
+    "border": {
+      "color-border-subtle": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8352941274642944,
+            0.8509804010391235,
+            0.886274516582489
+          ],
+          "alpha": 1,
+          "hex": "#D5D9E2"
+        },
+        "$description": "ONDE: linhas divisórias entre itens e seções. Decorativo: não serve para contornar campos.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:20",
+          "com.figma.scopes": [
+            "STROKE"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-border-subtle)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:276c82cf116bbae6a51af3f1d1e52862a6d2c352/-1:-1",
+            "targetVariableName": "color/ink-200",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-border-field": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.41960784792900085,
+            0.45098039507865906,
+            0.5372549295425415
+          ],
+          "alpha": 1,
+          "hex": "#6B7389"
+        },
+        "$description": "ONDE: contorno de campos, caixas de seleção, interruptores desligados. Contraste suficiente para a pessoa ver onde tocar.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:21",
+          "com.figma.scopes": [
+            "STROKE"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-border-field)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:669333f24903d8ca9fd3235c5526e6275caf4f20/-1:-1",
+            "targetVariableName": "color/ink-500",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-border-strong": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.08627451211214066,
+            0.125490203499794,
+            0.23529411852359772
+          ],
+          "alpha": 1,
+          "hex": "#16203C"
+        },
+        "$description": "ONDE: contorno do botão negativo (“Não é para mim”), anel de foco do teclado/leitor de tela.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:22",
+          "com.figma.scopes": [
+            "STROKE"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-border-strong)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:4f4f8b0a7a49a146f9c92159b449d00b1c7a3469/-1:-1",
+            "targetVariableName": "color/ink-900",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      }
+    },
+    "attention": {
+      "color-attention-default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7215686440467834,
+            0.4313725531101227,
+            0
+          ],
+          "alpha": 1,
+          "hex": "#B86E00"
+        },
+        "$description": "ONDE: ícone e contorno do item DIVERGENTE (o que a pessoa é e você não aceita). QUANDO: algo pede um olhar, mas não é erro. Só o divergente é marcado; o que combina fica neutro.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:23",
+          "com.figma.scopes": [
+            "SHAPE_FILL",
+            "STROKE"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-attention-default)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:a99271168a944b1e2f4d491f59ee2fd13659fbce/-1:-1",
+            "targetVariableName": "color/amber-600",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-attention-subtle": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.9647058844566345,
+            0.8980392217636108
+          ],
+          "alpha": 1,
+          "hex": "#FFF6E5"
+        },
+        "$description": "ONDE: fundo clarinho do item divergente, quando ele precisa se destacar mais.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:24",
+          "com.figma.scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-attention-subtle)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:aa9d09edbb18798433fad055ee868ea84dc641f9/-1:-1",
+            "targetVariableName": "color/amber-50",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-content-attention": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.41960784792900085,
+            0.24313725531101227,
+            0
+          ],
+          "alpha": 1,
+          "hex": "#6B3E00"
+        },
+        "$description": "ONDE: texto sobre color-attention-subtle.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:25",
+          "com.figma.scopes": [
+            "TEXT_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-content-attention)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:aa60fb9c261b9afb14c8d1c7a4d64df0205e7b67/-1:-1",
+            "targetVariableName": "color/amber-800",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      }
+    },
+    "error": {
+      "color-error-default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.47843137383461,
+            0.12156862765550613,
+            0.10196078568696976
+          ],
+          "alpha": 1,
+          "hex": "#7A1F1A"
+        },
+        "$description": "ONDE: ícone e contorno de erro (falha, conteúdo recusado, campo inválido). Padrão recomendado: ícone nesta cor + texto em color-content-default. NÃO USAR: no botão negativo nem em divergência.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:26",
+          "com.figma.scopes": [
+            "SHAPE_FILL",
+            "STROKE"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-error-default)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:4fc0cbb5c8dd2ab5af32d6859149374e4056e746/-1:-1",
+            "targetVariableName": "color/red-600",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-error-subtle": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9921568632125854,
+            0.9333333373069763,
+            0.9254902005195618
+          ],
+          "alpha": 1,
+          "hex": "#FDEEEC"
+        },
+        "$description": "ONDE: fundo clarinho de um aviso de erro, quando ele precisa se destacar do resto da tela. Opcional.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:27",
+          "com.figma.scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-error-subtle)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:693022ffb01360e0df036bbbe906c218276caa3d/-1:-1",
+            "targetVariableName": "color/red-50",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      },
+      "color-content-error": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.47843137383461,
+            0.12156862765550613,
+            0.10196078568696976
+          ],
+          "alpha": 1,
+          "hex": "#7A1F1A"
+        },
+        "$description": "ONDE: texto CURTO de erro, como mensagem de campo inválido (“Código incorreto”). NÃO USAR: em parágrafos; para textos longos use color-content-default.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:28",
+          "com.figma.scopes": [
+            "TEXT_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-content-error)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:4fc0cbb5c8dd2ab5af32d6859149374e4056e746/-1:-1",
+            "targetVariableName": "color/red-600",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      }
+    },
+    "overlay": {
+      "color-scrim": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.08627451211214066,
+            0.125490203499794,
+            0.23529411852359772
+          ],
+          "alpha": 1,
+          "hex": "#16203C"
+        },
+        "$description": "ONDE: véu escuro atrás de janelas que abrem por cima da tela. Sempre junto com opacity-scrim.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:11:29",
+          "com.figma.scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "var(--color-scrim)"
+          },
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:4f4f8b0a7a49a146f9c92159b449d00b1c7a3469/-1:-1",
+            "targetVariableName": "color/ink-900",
+            "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+            "targetVariableSetName": "Primitives"
+          }
+        }
+      }
+    }
+  },
+  "space": {
+    "space-2xs": {
+      "$type": "number",
+      "$value": 4,
+      "$description": "4. Espaço mínimo: entre ícone e texto colado, entre rótulo e valor.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:30",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT",
+          "GAP"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--space-2xs)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:c1ea01bd298e6acfe3f3aabfb9d0a05c0403bb87/-1:-1",
+          "targetVariableName": "scale/scale-4",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "space-xs": {
+      "$type": "number",
+      "$value": 8,
+      "$description": "8. Entre elementos pequenos de um mesmo grupo (ex.: fichas, linhas de uma lista compacta).",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:31",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT",
+          "GAP"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--space-xs)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:627139a9b5412e7374743f992fc5ecbf24f0b6c0/-1:-1",
+          "targetVariableName": "scale/scale-8",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "space-sm": {
+      "$type": "number",
+      "$value": 12,
+      "$description": "12. Respiro interno de componentes compactos (ex.: abas, fichas).",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:32",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT",
+          "GAP"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--space-sm)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:7887e30883e3d467f5bf3a84164b7d40e90edb3f/-1:-1",
+          "targetVariableName": "scale/scale-12",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "space-md": {
+      "$type": "number",
+      "$value": 16,
+      "$description": "16. Margem lateral da tela e respiro interno padrão de cartões e botões.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:33",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT",
+          "GAP"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--space-md)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:ad6b4d61eb1d4bcb7aa88242988c10c38d2e7f41/-1:-1",
+          "targetVariableName": "scale/scale-16",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "space-lg": {
+      "$type": "number",
+      "$value": 24,
+      "$description": "24. Entre cartões ou blocos de uma mesma seção.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:34",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT",
+          "GAP"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--space-lg)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:35c43e6ebe0515986e03a9083e4063b060619879/-1:-1",
+          "targetVariableName": "scale/scale-24",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "space-xl": {
+      "$type": "number",
+      "$value": 32,
+      "$description": "32. Entre seções diferentes da tela.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:35",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT",
+          "GAP"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--space-xl)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:3299d00e947caa0bea5bf16a1de524c0ab028a30/-1:-1",
+          "targetVariableName": "scale/scale-32",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "space-2xl": {
+      "$type": "number",
+      "$value": 48,
+      "$description": "48. Respiros grandes: telas de estado, abertura.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:36",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT",
+          "GAP"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--space-2xl)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:f1f1bfa204db213a9ba23f3182b4a59f60bbdbf6/-1:-1",
+          "targetVariableName": "scale/scale-48",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "space-3xl": {
+      "$type": "number",
+      "$value": 64,
+      "$description": "64. Respiro máximo: topo de telas de estado e de abertura.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:37",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT",
+          "GAP"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--space-3xl)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:582bf322425ce96ed11e1e3265d5d1eb38e2dac0/-1:-1",
+          "targetVariableName": "scale/scale-64",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    }
+  },
+  "radius": {
+    "radius-control": {
+      "$type": "number",
+      "$value": 12,
+      "$description": "12. ONDE: Botões e campos.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:38",
+        "com.figma.scopes": [
+          "CORNER_RADIUS"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--radius-control)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:7887e30883e3d467f5bf3a84164b7d40e90edb3f/-1:-1",
+          "targetVariableName": "scale/scale-12",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "radius-card": {
+      "$type": "number",
+      "$value": 16,
+      "$description": "16. ONDE: Cartões e toda superfície que se destaca do fundo.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:39",
+        "com.figma.scopes": [
+          "CORNER_RADIUS"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--radius-card)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:ad6b4d61eb1d4bcb7aa88242988c10c38d2e7f41/-1:-1",
+          "targetVariableName": "scale/scale-16",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "radius-sheet": {
+      "$type": "number",
+      "$value": 24,
+      "$description": "24. ONDE: Janelas que sobem da base da tela.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:40",
+        "com.figma.scopes": [
+          "CORNER_RADIUS"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--radius-sheet)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:35c43e6ebe0515986e03a9083e4063b060619879/-1:-1",
+          "targetVariableName": "scale/scale-24",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "radius-pill": {
+      "$type": "number",
+      "$value": 999,
+      "$description": "999. ONDE: Totalmente redondo: abas, fichas, interruptores, fotos miniatura de autoria.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:41",
+        "com.figma.scopes": [
+          "CORNER_RADIUS"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--radius-pill)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:ff56720d273c1ab946c4c0a0622453e3a572dfd7/-1:-1",
+          "targetVariableName": "scale/scale-999",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    }
+  },
+  "border": {
+    "border-hairline": {
+      "$type": "number",
+      "$value": 1,
+      "$description": "Espessura 1. ONDE: Divisórias e contorno de campos e cartões.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:42",
+        "com.figma.scopes": [
+          "STROKE_FLOAT"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--border-hairline)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:a20ca8a0afcded4fc2bb49dbb6f0b910b662d17c/-1:-1",
+          "targetVariableName": "scale/scale-1",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "border-emphasis": {
+      "$type": "number",
+      "$value": 2,
+      "$description": "Espessura 2. ONDE: Contorno do botão negativo e de elementos selecionados.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:43",
+        "com.figma.scopes": [
+          "STROKE_FLOAT"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--border-emphasis)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:0a01a5fa8bcc3ce0781a0256a286ec7c03cf2351/-1:-1",
+          "targetVariableName": "scale/scale-2",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "border-focus": {
+      "$type": "number",
+      "$value": 3,
+      "$description": "Espessura 3. ONDE: Anel de foco (teclado e leitor de tela).",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:44",
+        "com.figma.scopes": [
+          "STROKE_FLOAT"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--border-focus)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:0d80dc9a75d51d4b20e6428af65ea635546a78be/-1:-1",
+          "targetVariableName": "scale/scale-3",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    }
+  },
+  "opacity": {
+    "opacity-inert": {
+      "$type": "number",
+      "$value": 72,
+      "$description": "72%. ONDE: Controle TRAVADO até a pessoa cumprir um passo (ex.: perguntas a responder). Apaga pouco de propósito: ela precisa ver o que vai ganhar. O sinal de travado vem da barra de bloqueio, não do apagamento.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:45",
+        "com.figma.scopes": [
+          "OPACITY"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--opacity-inert)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:129016d01d0495baba699b483aa8126fd342ca37/-1:-1",
+          "targetVariableName": "alpha/alpha-72",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "opacity-disabled": {
+      "$type": "number",
+      "$value": 40,
+      "$description": "40%. ONDE: Controle DESLIGADO de verdade, que não vai funcionar nesta situação.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:46",
+        "com.figma.scopes": [
+          "OPACITY"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--opacity-disabled)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:269a6f19906b96bc92d299389c214123d0f427e5/-1:-1",
+          "targetVariableName": "alpha/alpha-40",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "opacity-scrim": {
+      "$type": "number",
+      "$value": 48,
+      "$description": "48%. ONDE: Transparência do véu escuro (color-scrim).",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:47",
+        "com.figma.scopes": [
+          "OPACITY"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--opacity-scrim)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:2ebb2327ecbf6ff6a7d0c13c3def0bbb0dd19947/-1:-1",
+          "targetVariableName": "alpha/alpha-48",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    }
+  },
+  "duration": {
+    "duration-instant": {
+      "$type": "duration",
+      "$value": {
+        "value": 0,
+        "unit": "ms"
+      },
+      "$description": "0 ms. ONDE: Sem animação. Também é o valor usado quando a pessoa ativa “reduzir movimento” no aparelho.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:48",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--duration-instant)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:7f42c9166d8b2a85bd8aa9a7a705daf159d5257f/-1:-1",
+          "targetVariableName": "time/time-0",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "duration-short": {
+      "$type": "duration",
+      "$value": {
+        "value": 120,
+        "unit": "ms"
+      },
+      "$description": "120 ms. ONDE: Respostas a toque: botão pressionado, interruptor, seleção.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:49",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--duration-short)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:cc61a77415d552172de7b18248d7f883c751088a/-1:-1",
+          "targetVariableName": "time/time-120",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "duration-medium": {
+      "$type": "duration",
+      "$value": {
+        "value": 200,
+        "unit": "ms"
+      },
+      "$description": "200 ms. ONDE: Troca de aba, abrir ou fechar itens expansíveis.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:50",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--duration-medium)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:5cff358159cf8fbd92fbfd0819f5d684ed8fa537/-1:-1",
+          "targetVariableName": "time/time-200",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "duration-long": {
+      "$type": "duration",
+      "$value": {
+        "value": 320,
+        "unit": "ms"
+      },
+      "$description": "320 ms. ONDE: Janelas entrando e saindo da tela.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:51",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--duration-long)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:70b07defae39432593a73ee79a52c0d66b21c09f/-1:-1",
+          "targetVariableName": "time/time-320",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    }
+  },
+  "size": {
+    "size-icon-sm": {
+      "$type": "number",
+      "$value": 16,
+      "$description": "16. ONDE: Ícones dentro de textos e rótulos pequenos (ex.: selo de inegociável).",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:52",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--size-icon-sm)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:ad6b4d61eb1d4bcb7aa88242988c10c38d2e7f41/-1:-1",
+          "targetVariableName": "scale/scale-16",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "size-icon-md": {
+      "$type": "number",
+      "$value": 20,
+      "$description": "20. ONDE: Ícones das abas e dentro de botões.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:53",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--size-icon-md)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:1a47ddfa4d8064c9179e63f6a141b4c29e97c5a2/-1:-1",
+          "targetVariableName": "scale/scale-20",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "size-icon-lg": {
+      "$type": "number",
+      "$value": 24,
+      "$description": "24. ONDE: Ícones da barra inferior e ações principais.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:54",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--size-icon-lg)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:35c43e6ebe0515986e03a9083e4063b060619879/-1:-1",
+          "targetVariableName": "scale/scale-24",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    },
+    "size-target-min": {
+      "$type": "number",
+      "$value": 48,
+      "$description": "48. ONDE: Área mínima de toque de qualquer elemento clicável, mesmo quando o ícone é menor.",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:11:55",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ],
+        "com.figma.codeSyntax": {
+          "WEB": "var(--size-target-min)"
+        },
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:f1f1bfa204db213a9ba23f3182b4a59f60bbdbf6/-1:-1",
+          "targetVariableName": "scale/scale-48",
+          "targetVariableSetId": "VariableCollectionId:5b153d9ab5eba293f5dc6756ca7918938215128e/-1:-1",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    }
+  },
+  "$extensions": {
+    "com.figma.modeName": "Light"
+  }
+}

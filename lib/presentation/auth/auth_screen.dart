@@ -118,6 +118,7 @@ class _AuthScreenState extends State<AuthScreen> {
     });
     try {
       await widget.repository.verifyCode(_phone.text.trim(), _code.text);
+      FocusManager.instance.primaryFocus?.unfocus();
       widget.onAuthenticated();
     } on ApiFailure catch (failure) {
       if (failure.updateRequired) {

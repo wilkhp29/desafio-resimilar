@@ -60,7 +60,7 @@ Os testes cobrem validação de payloads por tipo de endpoint, redução do esta
 
 ## Horas gastas
 
-Estimativa informada pelo participante: **10 horas** no total. A distribuição abaixo separa as etapas do trabalho e não representa apontamento cronometrado:
+Horas cronometradas informadas pelo participante: **10 horas** no total.
 
 | Etapa | Horas |
 |---|---:|

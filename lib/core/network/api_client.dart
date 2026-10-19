@@ -25,8 +25,10 @@ class ApiFailure implements Exception {
 }
 
 class ApiClient {
-  ApiClient({http.Client? client}) : _client = client ?? http.Client();
+  ApiClient({http.Client? client, this.retryDelay = const Duration(seconds: 2)})
+    : _client = client ?? http.Client();
   final http.Client _client;
+  final Duration retryDelay;
   static const baseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'https://216.238.107.65',
@@ -52,6 +54,7 @@ class ApiClient {
     String? bearer,
     Object? body,
     Map<String, String>? headers,
+    int retryCount = 0,
   }) async {
     final uri = Uri.parse('$baseUrl$path');
     final requestHeaders = <String, String>{
@@ -78,7 +81,11 @@ class ApiClient {
         try {
           data = jsonDecode(response.body);
         } on FormatException {
-          throw ApiFailure(response.statusCode, 'invalid_response', '');
+          throw ApiFailure(
+            response.statusCode,
+            response.statusCode == 502 ? '' : 'invalid_response',
+            '',
+          );
         }
       }
       if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -94,11 +101,25 @@ class ApiClient {
       final object = data is Map<String, dynamic> ? data : <String, dynamic>{};
       final retry =
           response.headers['retry-after'] ?? object['retry_after']?.toString();
+      final retrySeconds = int.tryParse(retry ?? '');
+      if (response.statusCode == 429 && retryCount == 0) {
+        await Future<void>.delayed(
+          retrySeconds == null ? retryDelay : Duration(seconds: retrySeconds),
+        );
+        return _send(
+          method,
+          path,
+          bearer: bearer,
+          body: body,
+          headers: headers,
+          retryCount: 1,
+        );
+      }
       throw ApiFailure(
         response.statusCode,
         object['error']?.toString() ?? '',
         object['message']?.toString() ?? '',
-        retryAfter: int.tryParse(retry ?? ''),
+        retryAfter: retrySeconds,
         details: object,
       );
     } on ApiFailure {

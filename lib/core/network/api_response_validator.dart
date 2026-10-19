@@ -188,6 +188,9 @@ class ApiResponseValidator {
     if (method == 'POST' && path.endsWith('/reasons')) {
       return ApiResponseType.stateResult;
     }
+    if (method == 'POST' && path.endsWith('/block')) {
+      return ApiResponseType.stateResult;
+    }
     if (method == 'POST' && path.endsWith('/report')) {
       return ApiResponseType.report;
     }

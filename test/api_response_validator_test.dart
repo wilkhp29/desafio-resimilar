@@ -19,6 +19,10 @@ void main() {
       ApiResponseType.photoUrl,
     );
     expect(validator.forEndpoint('GET', '/media/photo-1'), isNull);
+    expect(
+      validator.forEndpoint('POST', '/suggestion/pair-1/block'),
+      ApiResponseType.stateResult,
+    );
   });
 
   test(

@@ -41,9 +41,25 @@ class BrazilianPhoneFormatter extends TextInputFormatter {
       output.write(limited[i]);
     }
     final text = output.toString();
+    final digitsBeforeCursor = newValue.text
+        .substring(
+          0,
+          newValue.selection.baseOffset.clamp(0, newValue.text.length),
+        )
+        .replaceAll(RegExp(r'\D'), '')
+        .length;
+    var cursorOffset = text.startsWith('(') ? 1 : 0;
+    var digitsSeen = 0;
+    for (var i = 0; i < text.length; i++) {
+      if (RegExp(r'\d').hasMatch(text[i])) {
+        digitsSeen++;
+        cursorOffset = i + 1;
+        if (digitsSeen == digitsBeforeCursor) break;
+      }
+    }
     return TextEditingValue(
       text: text,
-      selection: TextSelection.collapsed(offset: text.length),
+      selection: TextSelection.collapsed(offset: cursorOffset),
     );
   }
 }

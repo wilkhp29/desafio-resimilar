@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/design/app_tokens.g.dart';
 import 'core/network/api_client.dart';
@@ -139,6 +140,9 @@ class _ResimilarAppState extends State<ResimilarApp>
     );
     return MaterialApp(
       title: 'Resimilar',
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const [Locale('pt', 'BR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: theme,
       home: _authenticated == null
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))

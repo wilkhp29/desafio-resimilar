@@ -58,6 +58,8 @@ flutter analyze
 
 Os testes cobrem validação de payloads por tipo de endpoint, redução do estado da conta, validação de respostas do perfil e persistência/consolidação da fila com uma chamada de lote. A versão do Flutter disponível neste ambiente pode diferir da versão exigida; use os resultados mais recentes registrados no histórico do projeto e valide a compilação final em Flutter 3.47 stable.
 
+Neste ambiente macOS 13, o SDK Flutter 3.47.0 instalado não inicia porque requer macOS 14. O APK `resimilar-teste-santos.apk` foi gerado com Flutter 3.35.7 para teste local e ainda precisa ser recompilado em Flutter 3.47 stable antes da entrega oficial.
+
 ## Horas gastas
 
 Horas cronometradas informadas pelo participante: **10 horas** no total.

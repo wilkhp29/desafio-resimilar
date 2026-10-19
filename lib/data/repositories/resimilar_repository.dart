@@ -125,10 +125,10 @@ class ResimilarRepository {
                 },
               )
               as Map<String, dynamic>;
+      await local.acknowledgeChanges(changes);
       await local.replaceAnswers(
         (response['answers'] as List? ?? const []).cast<Map<String, dynamic>>(),
       );
-      await local.clearQueue();
       return response;
     } on ApiFailure catch (error) {
       if (error.status == 409 &&

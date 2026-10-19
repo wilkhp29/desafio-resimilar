@@ -95,14 +95,59 @@ class LocalDatabase {
 
   Future<void> queueChange(String code, Map<String, dynamic> fields) async {
     final db = await database;
-    final rows = await db.query('outbox', where: 'code=?', whereArgs: [code]);
-    final previous = rows.isEmpty
-        ? <String, dynamic>{}
-        : jsonDecode(rows.first['json'] as String) as Map<String, dynamic>;
-    await db.insert('outbox', {
-      'code': code,
-      'json': jsonEncode({...previous, ...fields}),
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.transaction((transaction) async {
+      final rows = await transaction.query(
+        'outbox',
+        where: 'code=?',
+        whereArgs: [code],
+      );
+      final previous = rows.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(rows.first['json'] as String) as Map<String, dynamic>;
+      await transaction.insert('outbox', {
+        'code': code,
+        'json': jsonEncode({...previous, ...fields}),
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    });
+  }
+
+  Future<void> acknowledgeChanges(List<Map<String, dynamic>> submitted) async {
+    final db = await database;
+    await db.transaction((transaction) async {
+      for (final sent in submitted) {
+        final code = sent['code']?.toString();
+        if (code == null) continue;
+        final rows = await transaction.query(
+          'outbox',
+          where: 'code=?',
+          whereArgs: [code],
+        );
+        if (rows.isEmpty) continue;
+        final current =
+            jsonDecode(rows.first['json'] as String) as Map<String, dynamic>;
+        for (final entry in sent.entries) {
+          if (entry.key == 'code') continue;
+          if (current.containsKey(entry.key) &&
+              jsonEncode(current[entry.key]) == jsonEncode(entry.value)) {
+            current.remove(entry.key);
+          }
+        }
+        if (current.isEmpty) {
+          await transaction.delete(
+            'outbox',
+            where: 'code=?',
+            whereArgs: [code],
+          );
+        } else {
+          await transaction.update(
+            'outbox',
+            {'json': jsonEncode(current)},
+            where: 'code=?',
+            whereArgs: [code],
+          );
+        }
+      }
+    });
   }
 
   Future<List<Map<String, dynamic>>> queuedChanges() async {

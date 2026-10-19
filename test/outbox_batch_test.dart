@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -138,4 +139,56 @@ void main() {
       expect(batchCalls, 1);
     },
   );
+
+  test('keeps a newer edit made while an earlier batch is in flight', () async {
+    final started = Completer<void>();
+    final finishRequest = Completer<void>();
+    api = ApiClient(
+      client: MockClient((_) async {
+        if (!started.isCompleted) started.complete();
+        await finishRequest.future;
+        return http.Response(
+          jsonEncode({
+            'catalog_version': 1,
+            'applied': ['item-a'],
+            'rejected': [],
+            'answers': [
+              {
+                'code': 'item-a',
+                'self': ['sent'],
+                'accepted': ['option-a'],
+              },
+            ],
+          }),
+          200,
+        );
+      }),
+    );
+    repository = ResimilarRepository(
+      api,
+      SessionStore(),
+      local,
+      initialToken: 'test-token',
+    );
+    await repository.queueAnswer('item-a', {
+      'self': ['sent'],
+    });
+
+    final sync = repository.syncAnswers();
+    await started.future;
+    await repository.queueAnswer('item-a', {
+      'self': ['newer'],
+      'hidden': true,
+    });
+    finishRequest.complete();
+    await sync;
+
+    expect(await local.queuedChanges(), [
+      {
+        'code': 'item-a',
+        'self': ['newer'],
+        'hidden': true,
+      },
+    ]);
+  });
 }

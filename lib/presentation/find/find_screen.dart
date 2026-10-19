@@ -329,10 +329,15 @@ class FindScreenState extends State<FindScreen> {
     final content =
         destination == FindDestination.suggestion && _suggestion != null
         ? _suggestionView()
-        : destination == FindDestination.step2 ||
-              destination == FindDestination.reasons
-        ? _pendingView(destination)
-        : _stateView(destination);
+        : AppFrame(
+            child: AppContentSurface(
+              child:
+                  destination == FindDestination.step2 ||
+                      destination == FindDestination.reasons
+                  ? _pendingView(destination)
+                  : _stateView(destination),
+            ),
+          );
     return Column(
       children: [
         if (!_online) const NetworkBanner(),
@@ -348,60 +353,74 @@ class FindScreenState extends State<FindScreen> {
       'Características',
       'Denunciar e bloquear',
     ];
-    return Column(
-      children: [
-        PillTabs(
-          labels: labels,
-          icons: const [
-            PhosphorIconsRegular.user,
-            PhosphorIconsRegular.chartBar,
-            PhosphorIconsRegular.listChecks,
-            PhosphorIconsRegular.flag,
-          ],
-          index: _tab,
-          onChanged: (index) => setState(() => _tab = index),
-        ),
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.all(AppSpace.spaceSm),
-            child: InlineNotice(message: _error!, error: true),
-          ),
-        Expanded(
-          child: IndexedStack(
-            index: _tab,
-            children: [
-              _generalTab(),
-              _indicatorsTab(),
-              _characteristicsTab(),
-              _reportTab(),
+    return AppFrame(
+      child: Column(
+        children: [
+          PillTabs(
+            labels: labels,
+            icons: const [
+              PhosphorIconsRegular.user,
+              PhosphorIconsRegular.chartBar,
+              PhosphorIconsRegular.listChecks,
+              PhosphorIconsRegular.flag,
             ],
+            index: _tab,
+            onChanged: (index) => setState(() => _tab = index),
           ),
-        ),
-        if (_online)
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpace.spaceSm),
-              child: Row(
+          Expanded(
+            child: AppContentSurface(
+              child: Column(
                 children: [
+                  if (_error != null)
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpace.spaceSm),
+                      child: InlineNotice(message: _error!, error: true),
+                    ),
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: _saving ? null : () => _decision('pass'),
-                      child: const Text('Não é para mim'),
+                    child: TabContentTransition(
+                      index: _tab,
+                      child: [
+                        _generalTab(),
+                        _indicatorsTab(),
+                        _characteristicsTab(),
+                        _reportTab(),
+                      ][_tab],
                     ),
                   ),
-                  const SizedBox(width: AppSpace.spaceSm),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _saving ? null : () => _decision('meet'),
-                      child: const Text('Quero Te Conhecer'),
+                  if (_online)
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpace.spaceSm),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: _saving
+                                    ? null
+                                    : () => _decision('pass'),
+                                child: const Text('Não é para mim'),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpace.spaceSm),
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: _saving
+                                    ? null
+                                    : () => _decision('meet'),
+                                child: const Text('Quero Te Conhecer'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
           ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -413,50 +432,93 @@ class FindScreenState extends State<FindScreen> {
     return ListView(
       padding: const EdgeInsets.all(AppSpace.spaceMd),
       children: [
-        if (photos.isNotEmpty)
-          PhotoCarousel(photos: photos, repository: widget.repository),
-        SurfaceCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpace.spaceSm),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                '${person['name'] ?? ''}, ${person['age'] ?? ''}',
-                style: AppType.styles['text-title-lg'],
+              Expanded(
+                child: Text(
+                  '${person['name'] ?? ''}, ${person['age'] ?? ''}',
+                  style: AppType.styles['text-title-lg'],
+                ),
               ),
               if (_suggestion!['has_evaluated_you'] == true)
-                const Padding(
-                  padding: EdgeInsets.only(top: AppSpace.spaceXs),
-                  child: InlineNotice(message: 'Já avaliou você'),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.spaceSm,
+                    vertical: AppSpace.space2Xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.colorSurfaceDefault,
+                    borderRadius: BorderRadius.circular(AppRadius.radiusPill),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const PhosphorIcon(
+                        PhosphorIconsRegular.checkCircle,
+                        size: AppSize.sizeIconSm,
+                      ),
+                      const SizedBox(width: AppSpace.space2Xs),
+                      Text(
+                        'Já avaliou você',
+                        style: AppType.styles['text-caption-strong'],
+                      ),
+                    ],
+                  ),
                 ),
-              const SizedBox(height: AppSpace.spaceSm),
-              Text(
-                person['profession']?.toString() ?? '',
-                style: AppType.styles['text-body-strong'],
-              ),
-              const SizedBox(height: AppSpace.spaceSm),
-              Text(
-                person['bio']?.toString() ?? '',
-                style: AppType.styles['text-body'],
-              ),
-              const SizedBox(height: AppSpace.spaceMd),
-              Row(
-                children: [
-                  Expanded(
-                    child: _indicator(
-                      'Compatibilidade',
-                      _suggestion!['indicators']?['compatibility'],
-                    ),
-                  ),
-                  Expanded(
-                    child: _indicator(
-                      'Similaridade',
-                      _suggestion!['indicators']?['similarity'],
-                    ),
-                  ),
-                ],
+            ],
+          ),
+        ),
+        if (photos.isNotEmpty)
+          PhotoCarousel(photos: photos, repository: widget.repository),
+        Container(
+          margin: const EdgeInsets.only(bottom: AppSpace.spaceMd),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.spaceMd,
+            vertical: AppSpace.spaceSm,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.colorSurfaceRaised,
+            borderRadius: BorderRadius.circular(AppRadius.radiusCard),
+            border: Border.all(color: AppColors.colorBorderSubtle),
+          ),
+          child: Row(
+            children: [
+              Text('Profissão', style: AppType.styles['text-body-strong']),
+              const SizedBox(width: AppSpace.spaceMd),
+              Expanded(
+                child: Text(
+                  person['profession']?.toString() ?? '—',
+                  style: AppType.styles['text-body'],
+                ),
               ),
             ],
           ),
+        ),
+        const SectionTitle('Indicadores'),
+        Row(
+          children: [
+            Expanded(
+              child: _indicator(
+                'Compatibilidade',
+                _suggestion!['indicators']?['compatibility'],
+              ),
+            ),
+            const SizedBox(width: AppSpace.spaceSm),
+            Expanded(
+              child: _indicator(
+                'Similaridade',
+                _suggestion!['indicators']?['similarity'],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.spaceMd),
+        Text(
+          person['bio']?.toString() ?? '',
+          style: AppType.styles['text-body'],
         ),
         const SizedBox(height: AppSpace.spaceMd),
         SurfaceCard(
@@ -498,7 +560,7 @@ class FindScreenState extends State<FindScreen> {
     children: [
       Text(label, style: AppType.styles['text-body-sm']),
       Text(
-        value == null ? '—' : '$value',
+        value == null ? '—' : '$value%',
         style: AppType.styles['text-indicator'],
       ),
     ],
@@ -507,73 +569,143 @@ class FindScreenState extends State<FindScreen> {
   Widget _indicatorsTab() {
     final categories = (_suggestion!['by_category'] as List? ?? const [])
         .cast<Map<String, dynamic>>();
+    final overall = _suggestion!['indicators'] as Map<String, dynamic>? ?? {};
     return ListView(
       padding: const EdgeInsets.all(AppSpace.spaceMd),
       children: [
+        Text(
+          'Indicadores por categoria',
+          style: AppType.styles['text-title-lg'],
+        ),
+        const SizedBox(height: AppSpace.spaceXs),
+        Text(
+          'Os mesmos dois indicadores do perfil, abertos por categoria.',
+          style: AppType.styles['text-body'],
+        ),
+        const SizedBox(height: AppSpace.spaceMd),
         SurfaceCard(
-          child: Row(
+          padding: AppSpace.spaceSm,
+          child: Column(
             children: [
-              Expanded(
-                child: _indicator(
-                  'Compatibilidade',
-                  _suggestion!['indicators']?['compatibility'],
-                ),
+              _indicatorTableRow(
+                'Categoria',
+                'Simil.',
+                'Compat.',
+                heading: true,
               ),
-              Expanded(
-                child: _indicator(
-                  'Similaridade',
-                  _suggestion!['indicators']?['similarity'],
-                ),
+              const Divider(height: AppSpace.spaceMd),
+              _indicatorTableRow(
+                'Todas as categorias',
+                _percentage(overall['similarity']),
+                _percentage(overall['compatibility']),
+                emphasize: true,
               ),
+              for (final category in categories) ...[
+                const Divider(height: AppSpace.spaceMd),
+                _indicatorTableRow(
+                  category['label']?.toString() ?? '',
+                  _percentage(category['similarity']),
+                  _percentage(category['compatibility']),
+                ),
+              ],
             ],
           ),
         ),
         const SizedBox(height: AppSpace.spaceMd),
-        ...categories.map(
-          (category) => Padding(
-            padding: const EdgeInsets.only(bottom: AppSpace.spaceSm),
-            child: SurfaceCard(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      category['label']?.toString() ?? '',
-                      style: AppType.styles['text-title-sm'],
-                    ),
-                  ),
-                  Expanded(
-                    child: _indicator(
-                      'Compatibilidade',
-                      category['compatibility'],
-                    ),
-                  ),
-                  Expanded(
-                    child: _indicator('Similaridade', category['similarity']),
-                  ),
-                ],
-              ),
-            ),
+        Container(
+          padding: const EdgeInsets.all(AppSpace.spaceMd),
+          decoration: BoxDecoration(
+            color: AppColors.colorSurfaceDefault,
+            borderRadius: BorderRadius.circular(AppRadius.radiusCard),
+          ),
+          child: const Text(
+            'Compatibilidade mede o quanto esta pessoa está dentro do que você quer. Similaridade mede o quanto ela se parece com você.',
           ),
         ),
       ],
     );
   }
 
+  String _percentage(dynamic value) => value == null ? '—' : '$value%';
+
+  Widget _indicatorTableRow(
+    String category,
+    String similarity,
+    String compatibility, {
+    bool heading = false,
+    bool emphasize = false,
+  }) => Row(
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: [
+      Expanded(
+        flex: 4,
+        child: Text(
+          category,
+          style: heading
+              ? AppType.styles['text-body-strong']
+              : emphasize
+              ? AppType.styles['text-body-strong']
+              : AppType.styles['text-body'],
+        ),
+      ),
+      Expanded(
+        flex: 2,
+        child: Text(
+          similarity,
+          textAlign: TextAlign.center,
+          style: AppType.styles[heading ? 'text-body-strong' : 'text-body'],
+        ),
+      ),
+      Expanded(
+        flex: 2,
+        child: Text(
+          compatibility,
+          textAlign: TextAlign.end,
+          style: AppType.styles[heading ? 'text-body-strong' : 'text-body'],
+        ),
+      ),
+    ],
+  );
+
   Widget _characteristicsTab() {
     final items = (_suggestion!['items'] as List? ?? const [])
         .cast<Map<String, dynamic>>();
+    final person = _suggestion!['person'] as Map<String, dynamic>? ?? {};
     return ListView(
       padding: const EdgeInsets.all(AppSpace.spaceMd),
       children: [
+        Text(
+          'Características e preferências',
+          style: AppType.styles['text-title-lg'],
+        ),
+        const SizedBox(height: AppSpace.spaceXs),
+        Text(
+          'O que ${person['name'] ?? 'esta pessoa'} é, ao lado do que você aceita. Só o que não combina aparece marcado.',
+          style: AppType.styles['text-body'],
+        ),
+        const SizedBox(height: AppSpace.spaceMd),
         ...items.map(
           (item) => Padding(
             padding: const EdgeInsets.only(bottom: AppSpace.spaceSm),
-            child: SurfaceCard(
+            child: Container(
+              padding: const EdgeInsets.all(AppSpace.spaceMd),
+              decoration: BoxDecoration(
+                color: AppColors.colorSurfaceRaised,
+                borderRadius: BorderRadius.circular(AppRadius.radiusCard),
+                border: Border.all(
+                  color: item['diverges'] == true
+                      ? AppColors.colorAttentionDefault
+                      : AppColors.colorBorderSubtle,
+                  width: item['diverges'] == true
+                      ? AppBorder.borderEmphasis
+                      : 1,
+                ),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
                         child: Text(
@@ -582,16 +714,49 @@ class FindScreenState extends State<FindScreen> {
                         ),
                       ),
                       if (item['dealbreaker'] == true)
-                        const Chip(label: Text('Inegociável')),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.spaceSm,
+                            vertical: AppSpace.space2Xs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.colorSurfaceInverse,
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.radiusPill,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const PhosphorIcon(
+                                PhosphorIconsRegular.lock,
+                                size: AppSize.sizeIconSm,
+                                color: AppColors.colorContentInverse,
+                              ),
+                              const SizedBox(width: AppSpace.space2Xs),
+                              Text(
+                                'Inegociável',
+                                style: AppType.styles['text-caption']?.copyWith(
+                                  color: AppColors.colorContentInverse,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
                   if (item['diverges'] == true)
                     const InlineNotice(message: 'Fora do que você aceita'),
                   const SizedBox(height: AppSpace.spaceSm),
-                  Text(
-                    'Essa pessoa: ${item['their_value']?['display'] ?? '—'}',
+                  _comparisonRow(
+                    person['name']?.toString() ?? 'Essa pessoa',
+                    item['their_value']?['display']?.toString() ?? '—',
                   ),
-                  Text('Você aceita: ${item['you_accept']?['display'] ?? '—'}'),
+                  const SizedBox(height: AppSpace.spaceSm),
+                  _comparisonRow(
+                    'Você aceita',
+                    item['you_accept']?['display']?.toString() ?? '—',
+                  ),
                 ],
               ),
             ),
@@ -605,6 +770,17 @@ class FindScreenState extends State<FindScreen> {
       ],
     );
   }
+
+  Widget _comparisonRow(String label, String value) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(
+        width: 104,
+        child: Text(label, style: AppType.styles['text-body-strong']),
+      ),
+      Expanded(child: Text(value, style: AppType.styles['text-body'])),
+    ],
+  );
 
   Widget _reportTab() {
     final catalog = _catalog ?? {};
@@ -921,78 +1097,80 @@ class _PhotoCarouselState extends State<PhotoCarousel> {
   int index = 0;
   @override
   Widget build(BuildContext context) {
-    final photo = widget.photos[index];
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.spaceMd),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.radiusCard),
-        child: AspectRatio(
-          aspectRatio: 0.9,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              FutureBuilder(
-                future: PhotoRepository(widget.repository.api).image(
-                  photo['id'].toString(),
-                  photo['url'].toString(),
-                  widget.repository.token ?? '',
-                ),
-                builder: (context, snapshot) => snapshot.data != null
-                    ? Image.file(snapshot.data!, fit: BoxFit.cover)
-                    : Container(
-                        color: AppColors.colorSurfaceMedia,
-                        child: const Center(
-                          child: PhosphorIcon(
-                            PhosphorIconsRegular.image,
-                            size: AppSize.sizeTargetMin,
-                            color: AppColors.colorContentInverse,
+      child: Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.radiusCard),
+            child: AspectRatio(
+              aspectRatio: 0.82,
+              child: PageView.builder(
+                itemCount: widget.photos.length,
+                onPageChanged: (value) => setState(() => index = value),
+                itemBuilder: (context, page) {
+                  final photo = widget.photos[page];
+                  return FutureBuilder(
+                    future: PhotoRepository(widget.repository.api).image(
+                      photo['id'].toString(),
+                      photo['url'].toString(),
+                      widget.repository.token ?? '',
+                    ),
+                    builder: (context, snapshot) => snapshot.data != null
+                        ? Image.file(snapshot.data!, fit: BoxFit.cover)
+                        : const ColoredBox(
+                            color: AppColors.colorSurfaceMedia,
+                            child: Center(
+                              child: PhosphorIcon(
+                                PhosphorIconsRegular.image,
+                                size: AppSize.sizeTargetMin,
+                                color: AppColors.colorContentInverse,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
+                  );
+                },
               ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Container(
-                  width: double.infinity,
-                  color: AppColors.colorScrim.withValues(
-                    alpha: AppOpacity.opacityScrim,
-                  ),
-                  padding: const EdgeInsets.all(AppSpace.spaceSm),
-                  child: Text(
-                    photo['caption']?.toString() ?? '',
-                    style: AppType.styles['text-body-sm']?.copyWith(
-                      color: AppColors.colorContentInverse,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              top: AppSpace.spaceXs,
+              left: AppSpace.spaceXs,
+              right: AppSpace.spaceXs,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                widget.photos[index]['caption']?.toString() ?? '',
+                style: AppType.styles['text-body-sm'],
+              ),
+            ),
+          ),
+          if (widget.photos.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.spaceXs),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  widget.photos.length,
+                  (dot) => Container(
+                    width: 8,
+                    height: 8,
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.space2Xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: dot == index
+                          ? AppColors.colorContentDefault
+                          : AppColors.colorBorderSubtle,
+                      shape: BoxShape.circle,
                     ),
                   ),
                 ),
               ),
-              if (widget.photos.length > 1)
-                Positioned(
-                  left: AppSpace.spaceXs,
-                  right: AppSpace.spaceXs,
-                  top: 0,
-                  bottom: 0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      IconButton.filledTonal(
-                        onPressed: index == 0
-                            ? null
-                            : () => setState(() => index--),
-                        icon: const Icon(Icons.chevron_left),
-                      ),
-                      IconButton.filledTonal(
-                        onPressed: index == widget.photos.length - 1
-                            ? null
-                            : () => setState(() => index++),
-                        icon: const Icon(Icons.chevron_right),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
     );
   }

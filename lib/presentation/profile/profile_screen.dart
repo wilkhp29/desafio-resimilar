@@ -399,7 +399,6 @@ class ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top;
     if (_loading) {
       return Column(
         children: [
@@ -426,58 +425,69 @@ class ProfileScreenState extends State<ProfileScreen> {
     return Column(
       children: [
         if (!_online) const NetworkBanner(),
-        if (topInset == 0) const SizedBox(height: AppSpace.spaceSm),
-        PillTabs(
-          labels: const ['Geral', 'Características'],
-          icons: const [
-            PhosphorIconsRegular.userCircle,
-            PhosphorIconsRegular.listChecks,
-          ],
-          index: _tab,
-          onChanged: (value) => setState(() => _tab = value),
-        ),
-        if (_notice != null)
-          Padding(
-            padding: const EdgeInsets.all(AppSpace.spaceSm),
-            child: InlineNotice(message: _notice!, error: _errorNotice),
-          ),
         Expanded(
-          child: _tab == 0
-              ? _general()
-              : IgnorePointer(
-                  ignoring: _editingLocked,
-                  child: Opacity(
-                    opacity: _editingLocked ? AppOpacity.opacityInert : 1,
-                    child: _characteristics(),
+          child: AppFrame(
+            child: Column(
+              children: [
+                PillTabs(
+                  labels: const ['Geral', 'Características'],
+                  icons: const [
+                    PhosphorIconsRegular.userCircle,
+                    PhosphorIconsRegular.listChecks,
+                  ],
+                  index: _tab,
+                  onChanged: (value) => setState(() => _tab = value),
+                ),
+                if (_notice != null)
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpace.spaceSm),
+                    child: InlineNotice(message: _notice!, error: _errorNotice),
+                  ),
+                Expanded(
+                  child: AppContentSurface(
+                    child: TabContentTransition(
+                      index: _tab,
+                      child: _tab == 0
+                          ? _general()
+                          : IgnorePointer(
+                              ignoring: _editingLocked,
+                              child: Opacity(
+                                opacity: _editingLocked
+                                    ? AppOpacity.opacityInert
+                                    : 1,
+                                child: _characteristics(),
+                              ),
+                            ),
+                    ),
                   ),
                 ),
-        ),
-        if (_editingLocked)
-          Material(
-            color: AppColors.colorSurfaceInverse,
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpace.spaceSm),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'A edição volta quando sua avaliação terminar.',
-                        style: AppType.styles['text-body-sm']?.copyWith(
-                          color: AppColors.colorContentInverse,
-                        ),
+                if (_editingLocked)
+                  Material(
+                    color: AppColors.colorSurfaceInverse,
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpace.spaceSm),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'A edição volta quando sua avaliação terminar.',
+                              style: AppType.styles['text-body-sm']?.copyWith(
+                                color: AppColors.colorContentInverse,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: widget.onGoFind,
+                            child: const Text('Continuar avaliação'),
+                          ),
+                        ],
                       ),
                     ),
-                    TextButton(
-                      onPressed: widget.onGoFind,
-                      child: const Text('Continuar avaliação'),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+              ],
             ),
           ),
+        ),
       ],
     );
   }
@@ -489,49 +499,87 @@ class ProfileScreenState extends State<ProfileScreen> {
     return ListView(
       padding: const EdgeInsets.all(AppSpace.spaceMd),
       children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpace.spaceSm),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${profile['name'] ?? ''}, ${profile['age'] ?? ''}',
+                  style: AppType.styles['text-title-lg'],
+                ),
+              ),
+              if (profile['published'] != true)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.spaceSm,
+                    vertical: AppSpace.space2Xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.colorSurfaceDefault,
+                    borderRadius: BorderRadius.circular(AppRadius.radiusPill),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const PhosphorIcon(
+                        PhosphorIconsRegular.clock,
+                        size: AppSize.sizeIconSm,
+                      ),
+                      const SizedBox(width: AppSpace.space2Xs),
+                      Text(
+                        'Não publicado',
+                        style: AppType.styles['text-caption-strong'],
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
         if (photos.isNotEmpty)
           _ProfilePhotos(photos: photos, repository: widget.repository),
-        SurfaceCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${profile['name'] ?? ''}, ${profile['age'] ?? ''}',
-                style: AppType.styles['text-title-lg'],
-              ),
-              const SizedBox(height: AppSpace.spaceSm),
-              Text(
-                profile['profession']?.toString() ?? '',
-                style: AppType.styles['text-body-strong'],
-              ),
-              const SizedBox(height: AppSpace.spaceSm),
-              Text(profile['bio']?.toString() ?? ''),
-              if (profile['published'] != true)
-                const Padding(
-                  padding: EdgeInsets.only(top: AppSpace.spaceSm),
-                  child: InlineNotice(message: 'Não publicado'),
-                ),
-              const SizedBox(height: AppSpace.spaceMd),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _publish,
-                  child: const Text('Publicar perfil'),
-                ),
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  onPressed: _logout,
-                  child: const Text('Sair da conta'),
-                ),
-              ),
-            ],
+        const SizedBox(height: AppSpace.spaceSm),
+        Text('Profissão', style: AppType.styles['text-body-strong']),
+        const SizedBox(height: AppSpace.space2Xs),
+        _readOnlyField(profile['profession']?.toString() ?? ''),
+        const SizedBox(height: AppSpace.spaceMd),
+        Text(
+          'Mensagem livre da bio',
+          style: AppType.styles['text-body-strong'],
+        ),
+        const SizedBox(height: AppSpace.space2Xs),
+        _readOnlyField(profile['bio']?.toString() ?? '', multiline: true),
+        const SizedBox(height: AppSpace.spaceMd),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _publish,
+            child: const Text('Publicar perfil'),
+          ),
+        ),
+        SizedBox(
+          width: double.infinity,
+          child: TextButton(
+            onPressed: _logout,
+            child: const Text('Sair da conta'),
           ),
         ),
       ],
     );
   }
+
+  Widget _readOnlyField(String value, {bool multiline = false}) => Container(
+    width: double.infinity,
+    constraints: multiline ? const BoxConstraints(minHeight: 92) : null,
+    padding: const EdgeInsets.all(AppSpace.spaceMd),
+    decoration: BoxDecoration(
+      color: AppColors.colorSurfaceField,
+      border: Border.all(color: AppColors.colorBorderField),
+      borderRadius: BorderRadius.circular(AppRadius.radiusControl),
+    ),
+    child: Text(value, style: AppType.styles['text-body']),
+  );
 
   Widget _characteristics() {
     final categories =
@@ -565,6 +613,16 @@ class ProfileScreenState extends State<ProfileScreen> {
     return ListView(
       padding: const EdgeInsets.all(AppSpace.spaceMd),
       children: [
+        Text(
+          'Características e preferências',
+          style: AppType.styles['text-title-lg'],
+        ),
+        const SizedBox(height: AppSpace.space2Xs),
+        Text(
+          'Conte um pouco sobre você e o que procura.',
+          style: AppType.styles['text-body-sm'],
+        ),
+        const SizedBox(height: AppSpace.spaceSm),
         Text(
           '$answeredCount de ${items.length} respondidas',
           style: AppType.styles['text-body-strong'],
@@ -617,9 +675,55 @@ class ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              item['label']?.toString() ?? '',
-              style: AppType.styles['text-title-sm'],
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    item['label']?.toString() ?? '',
+                    style: AppType.styles['text-title-sm'],
+                  ),
+                ),
+                InkWell(
+                  onTap: () => _saveChange(code, {
+                    'dealbreaker': !(answer['dealbreaker'] == true),
+                  }),
+                  borderRadius: BorderRadius.circular(AppRadius.radiusPill),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.spaceSm,
+                      vertical: AppSpace.space2Xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: answer['dealbreaker'] == true
+                          ? AppColors.colorContentDefault
+                          : AppColors.colorSurfaceDefault,
+                      borderRadius: BorderRadius.circular(AppRadius.radiusPill),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PhosphorIcon(
+                          PhosphorIconsRegular.lock,
+                          size: AppSize.sizeIconSm,
+                          color: answer['dealbreaker'] == true
+                              ? AppColors.colorContentInverse
+                              : AppColors.colorContentDefault,
+                        ),
+                        const SizedBox(width: AppSpace.space2Xs),
+                        Text(
+                          'Inegociável',
+                          style: AppType.styles['text-caption-strong']
+                              ?.copyWith(
+                                color: answer['dealbreaker'] == true
+                                    ? AppColors.colorContentInverse
+                                    : AppColors.colorContentDefault,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
             if (!hasAnswer)
               const Padding(
@@ -640,32 +744,51 @@ class ProfileScreenState extends State<ProfileScreen> {
                     });
                   }
                 },
-                child: Column(
-                  children: options
-                      .map(
-                        (option) => RadioListTile<String>(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(option['label'].toString()),
-                          value: option['code'].toString(),
-                        ),
-                      )
-                      .toList(),
+                child: Wrap(
+                  spacing: AppSpace.spaceXs,
+                  runSpacing: AppSpace.spaceXs,
+                  children: options.map((option) {
+                    final selected = selfValues.contains(option['code']);
+                    return ChoiceChip(
+                      label: Text(option['label'].toString()),
+                      selected: selected,
+                      onSelected: (_) => _saveChange(code, {
+                        'self': [option['code']],
+                      }),
+                      selectedColor: AppColors.colorContentDefault,
+                      labelStyle: AppType.styles['text-body-sm']?.copyWith(
+                        color: selected
+                            ? AppColors.colorContentInverse
+                            : AppColors.colorContentDefault,
+                      ),
+                    );
+                  }).toList(),
                 ),
               )
             else if (item['type'] == 'multiple_choice')
-              ...options.map(
-                (option) => CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(option['label'].toString()),
-                  value: selfValues.contains(option['code']),
-                  onChanged: (value) {
-                    final values = [...selfValues];
-                    value == true
-                        ? values.add(option['code'])
-                        : values.remove(option['code']);
-                    _saveChange(code, {'self': values});
-                  },
-                ),
+              Wrap(
+                spacing: AppSpace.spaceXs,
+                runSpacing: AppSpace.spaceXs,
+                children: options.map((option) {
+                  final selected = selfValues.contains(option['code']);
+                  return FilterChip(
+                    label: Text(option['label'].toString()),
+                    selected: selected,
+                    onSelected: (value) {
+                      final values = [...selfValues];
+                      value == true
+                          ? values.add(option['code'])
+                          : values.remove(option['code']);
+                      _saveChange(code, {'self': values});
+                    },
+                    selectedColor: AppColors.colorContentDefault,
+                    labelStyle: AppType.styles['text-body-sm']?.copyWith(
+                      color: selected
+                          ? AppColors.colorContentInverse
+                          : AppColors.colorContentDefault,
+                    ),
+                  );
+                }).toList(),
               )
             else
               _NumericFields(
@@ -683,30 +806,34 @@ class ProfileScreenState extends State<ProfileScreen> {
                 onChanged: (fields) => _saveChange(code, fields),
               )
             else
-              ...options.map(
-                (option) => CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(option['label'].toString()),
-                  value: acceptedValues.contains(option['code']),
-                  onChanged: (value) {
-                    final values = [...acceptedValues];
-                    value == true
-                        ? values.add(option['code'])
-                        : values.remove(option['code']);
-                    _saveChange(code, {'accepted': values});
-                  },
-                ),
+              Wrap(
+                spacing: AppSpace.spaceXs,
+                runSpacing: AppSpace.spaceXs,
+                children: options.map((option) {
+                  final selected = acceptedValues.contains(option['code']);
+                  return FilterChip(
+                    label: Text(option['label'].toString()),
+                    selected: selected,
+                    onSelected: (value) {
+                      final values = [...acceptedValues];
+                      value == true
+                          ? values.add(option['code'])
+                          : values.remove(option['code']);
+                      _saveChange(code, {'accepted': values});
+                    },
+                    selectedColor: AppColors.colorContentDefault,
+                    labelStyle: AppType.styles['text-body-sm']?.copyWith(
+                      color: selected
+                          ? AppColors.colorContentInverse
+                          : AppColors.colorContentDefault,
+                    ),
+                  );
+                }).toList(),
               ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Inegociável'),
-              value: answer['dealbreaker'] == true,
-              onChanged: (value) => _saveChange(code, {'dealbreaker': value}),
-            ),
             if (item['hideable'] == true)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Ocultar'),
+                title: const Text('Ocultar do meu perfil'),
                 value: answer['hidden'] == true,
                 onChanged: (value) => _saveChange(code, {'hidden': value}),
               ),
@@ -733,78 +860,69 @@ class _NumericFields extends StatefulWidget {
 }
 
 class _NumericFieldsState extends State<_NumericFields> {
-  late final TextEditingController _self;
-  late final TextEditingController _min;
-  late final TextEditingController _max;
   @override
-  void initState() {
-    super.initState();
-    _self = TextEditingController(
-      text: widget.answer['self']?.toString() ?? '',
-    );
-    _min = TextEditingController(
-      text: widget.answer['accepted']?['min']?.toString() ?? '',
-    );
-    _max = TextEditingController(
-      text: widget.answer['accepted']?['max']?.toString() ?? '',
-    );
-  }
-
-  @override
-  void dispose() {
-    _self.dispose();
-    _min.dispose();
-    _max.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: widget.acceptedOnly
-        ? [
-            Expanded(
-              child: TextField(
-                controller: _min,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Mínimo'),
-                onSubmitted: (_) => _commitAccepted(),
-              ),
-            ),
-            const SizedBox(width: AppSpace.spaceSm),
-            Expanded(
-              child: TextField(
-                controller: _max,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Máximo'),
-                onSubmitted: (_) => _commitAccepted(),
-              ),
-            ),
-          ]
-        : [
-            Expanded(
-              child: TextField(
-                controller: _self,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: 'Valor (${widget.item['unit'] ?? ''})',
-                ),
-                onSubmitted: (_) => _commitSelf(),
-              ),
-            ),
-          ],
-  );
-  void _commitSelf() {
-    final value = int.tryParse(_self.text);
-    if (value != null) widget.onChanged({'self': value});
-  }
-
-  void _commitAccepted() {
-    final min = int.tryParse(_min.text), max = int.tryParse(_max.text);
-    if (min != null && max != null) {
-      widget.onChanged({
-        'accepted': {'min': min, 'max': max},
-      });
+  Widget build(BuildContext context) {
+    final minimum = (widget.item['min'] as num?)?.toDouble() ?? 0;
+    final maximum = (widget.item['max'] as num?)?.toDouble() ?? 100;
+    final step = (widget.item['step'] as num?)?.toDouble();
+    final divisions = step != null && step > 0
+        ? ((maximum - minimum) / step).round()
+        : null;
+    if (widget.acceptedOnly) {
+      final accepted =
+          widget.answer['accepted'] as Map<String, dynamic>? ?? const {};
+      final start = ((accepted['min'] as num?)?.toDouble() ?? minimum).clamp(
+        minimum,
+        maximum,
+      );
+      final end = ((accepted['max'] as num?)?.toDouble() ?? maximum).clamp(
+        minimum,
+        maximum,
+      );
+      final range = RangeValues(
+        start <= end ? start : end,
+        start <= end ? end : start,
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${range.start.round()} – ${range.end.round()} ${widget.item['unit'] ?? ''}',
+            style: AppType.styles['text-body-strong'],
+          ),
+          RangeSlider(
+            min: minimum,
+            max: maximum,
+            divisions: divisions,
+            values: range,
+            onChanged: (value) => widget.onChanged({
+              'accepted': {
+                'min': value.start.round(),
+                'max': value.end.round(),
+              },
+            }),
+          ),
+        ],
+      );
     }
+    final value = ((widget.answer['self'] as num?)?.toDouble() ?? minimum)
+        .clamp(minimum, maximum);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${value.round()} ${widget.item['unit'] ?? ''}',
+          style: AppType.styles['text-body-strong'],
+        ),
+        Slider(
+          min: minimum,
+          max: maximum,
+          divisions: divisions,
+          value: value,
+          onChanged: (next) => widget.onChanged({'self': next.round()}),
+        ),
+      ],
+    );
   }
 }
 
@@ -849,31 +967,47 @@ class _ProfilePhotosState extends State<_ProfilePhotos> {
               ),
             ),
           ),
-          if (photo['caption']?.toString().trim().isNotEmpty == true)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpace.spaceXs),
-              child: Text(
-                photo['caption'].toString(),
-                textAlign: TextAlign.center,
-                style: AppType.styles['text-body-sm'],
-              ),
+          const SizedBox(height: AppSpace.spaceSm),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Legenda da foto',
+              style: AppType.styles['text-body-strong'],
             ),
+          ),
+          const SizedBox(height: AppSpace.space2Xs),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpace.spaceMd),
+            decoration: BoxDecoration(
+              color: AppColors.colorSurfaceField,
+              border: Border.all(color: AppColors.colorBorderField),
+              borderRadius: BorderRadius.circular(AppRadius.radiusControl),
+            ),
+            child: Text(
+              photo['caption']?.toString() ?? '',
+              style: AppType.styles['text-body'],
+            ),
+          ),
           if (widget.photos.length > 1)
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(
-                  onPressed: index == 0 ? null : () => setState(() => index--),
-                  icon: const Icon(Icons.chevron_left),
+              children: List.generate(
+                widget.photos.length,
+                (dot) => Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.space2Xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: dot == index
+                        ? AppColors.colorContentDefault
+                        : AppColors.colorBorderSubtle,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-                Text('${index + 1} / ${widget.photos.length}'),
-                IconButton(
-                  onPressed: index == widget.photos.length - 1
-                      ? null
-                      : () => setState(() => index++),
-                  icon: const Icon(Icons.chevron_right),
-                ),
-              ],
+              ),
             ),
         ],
       ),

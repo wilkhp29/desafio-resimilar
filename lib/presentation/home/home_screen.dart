@@ -127,13 +127,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: SizedBox(
-          key: const ValueKey('main-bottom-navigation'),
-          height: 72 * textScale,
-          child: ColoredBox(
-            color: AppColors.colorSurfaceRaised,
+      bottomNavigationBar: ColoredBox(
+        color: AppColors.colorBrandDefault,
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            key: const ValueKey('main-bottom-navigation'),
+            height: 76 * textScale,
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
@@ -151,36 +151,75 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             if (index == 0) _findKey.currentState?.reload();
                             if (index == 4) _profileKey.currentState?.reload();
                           },
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 58),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                PhosphorIcon(
-                                  _tabs[index].icon,
-                                  size: AppSize.sizeIconMd,
-                                  color: selected
-                                      ? AppColors.colorBrandDefault
-                                      : AppColors.colorContentMuted,
-                                ),
-                                if (selected) ...[
-                                  const SizedBox(height: AppSpace.space2Xs),
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      _tabs[index].label,
-                                      maxLines: 1,
-                                      softWrap: false,
-                                      textAlign: TextAlign.center,
-                                      style: AppType.styles['text-caption']
-                                          ?.copyWith(
-                                            color: AppColors.colorBrandDefault,
+                          child: SizedBox.expand(
+                            child: selected
+                                ? Stack(
+                                    clipBehavior: Clip.none,
+                                    alignment: Alignment.topCenter,
+                                    children: [
+                                      Positioned(
+                                        top: -AppSpace.spaceXs,
+                                        child: Container(
+                                          width: 52,
+                                          height: 52,
+                                          decoration: BoxDecoration(
+                                            color: AppColors.colorSurfaceRaised,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color:
+                                                  AppColors.colorBrandDefault,
+                                              width: AppBorder.borderEmphasis,
+                                            ),
                                           ),
+                                          child: Center(
+                                            child: PhosphorIcon(
+                                              _tabs[index].icon,
+                                              size: AppSize.sizeIconMd,
+                                              color:
+                                                  AppColors.colorBrandDefault,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        left: 0,
+                                        right: 0,
+                                        bottom: AppSpace.space2Xs,
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            _tabs[index].label,
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            textAlign: TextAlign.center,
+                                            style: AppType
+                                                .styles['text-caption']
+                                                ?.copyWith(
+                                                  color: AppColors
+                                                      .colorContentInverse,
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : Center(
+                                    child: Container(
+                                      width: 36,
+                                      height: 36,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.colorSurfaceDefault,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Center(
+                                        child: PhosphorIcon(
+                                          _tabs[index].icon,
+                                          size: AppSize.sizeIconSm,
+                                          color: AppColors.colorContentDefault,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ],
-                              ],
-                            ),
                           ),
                         ),
                       ),

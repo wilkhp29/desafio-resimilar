@@ -58,6 +58,37 @@ class SurfaceCard extends StatelessWidget {
   );
 }
 
+class AppFrame extends StatelessWidget {
+  const AppFrame({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.all(AppSpace.spaceXs),
+    padding: const EdgeInsets.all(AppSpace.spaceXs),
+    decoration: BoxDecoration(
+      color: AppColors.colorSurfaceDefault,
+      borderRadius: BorderRadius.circular(AppRadius.radiusCard),
+    ),
+    child: child,
+  );
+}
+
+class AppContentSurface extends StatelessWidget {
+  const AppContentSurface({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: const BorderRadius.vertical(
+      bottom: Radius.circular(AppRadius.radiusCard),
+    ),
+    child: ColoredBox(color: AppColors.colorSurfaceRaised, child: child),
+  );
+}
+
 class BusyView extends StatelessWidget {
   const BusyView({this.label = 'Carregando…', super.key});
   final String label;
@@ -182,63 +213,55 @@ class PillTabs extends StatelessWidget {
   final int index;
   final ValueChanged<int> onChanged;
   @override
-  Widget build(BuildContext context) => Material(
-    color: AppColors.colorSurfaceRaised,
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: List.generate(
-          labels.length,
-          (i) => Semantics(
-            label: labels[i],
-            button: true,
-            selected: index == i,
-            child: InkWell(
-              onTap: () => onChanged(i),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpace.spaceMd,
-                    vertical: AppSpace.space2Xs,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          PhosphorIcon(
-                            icons[i],
-                            size: AppSize.sizeIconSm,
-                            color: index == i
-                                ? AppColors.colorBrandDefault
-                                : AppColors.colorContentMuted,
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: List.generate(
+                labels.length,
+                (i) => Semantics(
+                  label: labels[i],
+                  button: true,
+                  selected: index == i,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => onChanged(i),
+                    child: SizedBox(
+                      width: 56,
+                      height: 60,
+                      child: Center(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          width: index == i ? 48 : 40,
+                          height: index == i ? 48 : 40,
+                          decoration: BoxDecoration(
+                            color: AppColors.colorSurfaceRaised,
+                            shape: BoxShape.circle,
+                            border: index == i
+                                ? Border.all(
+                                    color: AppColors.colorBrandDefault,
+                                    width: AppBorder.borderEmphasis,
+                                  )
+                                : null,
                           ),
-                          const SizedBox(width: AppSpace.space2Xs),
-                          Text(
-                            labels[i],
-                            style: AppType
-                                .styles[index == i
-                                    ? 'text-caption-strong'
-                                    : 'text-caption']
-                                ?.copyWith(
-                                  color: index == i
-                                      ? AppColors.colorBrandDefault
-                                      : AppColors.colorContentMuted,
-                                ),
+                          child: Center(
+                            child: PhosphorIcon(
+                              icons[i],
+                              size: AppSize.sizeIconSm,
+                              color: index == i
+                                  ? AppColors.colorBrandDefault
+                                  : AppColors.colorContentDefault,
+                            ),
                           ),
-                        ],
+                        ),
                       ),
-                      const SizedBox(height: AppSpace.space2Xs),
-                      Container(
-                        height: AppBorder.borderEmphasis,
-                        width: AppSize.sizeTargetMin / 2,
-                        color: index == i
-                            ? AppColors.colorBrandDefault
-                            : AppColors.colorSurfaceRaised.withValues(alpha: 0),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -246,6 +269,57 @@ class PillTabs extends StatelessWidget {
           ),
         ),
       ),
-    ),
+      Container(
+        width: double.infinity,
+        color: AppColors.colorSurfaceRaised,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.spaceSm,
+          vertical: AppSpace.space2Xs,
+        ),
+        child: Text(
+          labels[index],
+          style: AppType.styles['text-caption-strong']?.copyWith(
+            color: AppColors.colorBrandDefault,
+          ),
+        ),
+      ),
+    ],
   );
+}
+
+class TabContentTransition extends StatelessWidget {
+  const TabContentTransition({
+    required this.index,
+    required this.child,
+    super.key,
+  });
+
+  final int index;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return AnimatedSwitcher(
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 240),
+      reverseDuration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 180),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.025, 0),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+      child: KeyedSubtree(key: ValueKey<int>(index), child: child),
+    );
+  }
 }

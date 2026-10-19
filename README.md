@@ -60,7 +60,15 @@ Os testes cobrem validação de payloads por tipo de endpoint, redução do esta
 
 ## Horas gastas
 
-Não foi possível medir com precisão o tempo efetivamente dedicado ao desafio nesta sessão. Registrar aqui o total real antes da entrega; o brief estima aproximadamente 10 horas com uso intenso de IA.
+Estimativa informada pelo participante: **10 horas** no total. A distribuição abaixo separa as etapas do trabalho e não representa apontamento cronometrado:
+
+| Etapa | Horas |
+|---|---:|
+| Análise do projeto e do brief | 2 h |
+| Estruturação da arquitetura e planejamento | 2 h |
+| Codificação das funcionalidades | 4 h |
+| Testes, análise estática e ajustes | 2 h |
+| **Total** | **10 h** |
 
 ## Ferramentas de IA
 

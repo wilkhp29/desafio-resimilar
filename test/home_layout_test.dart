@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:resimilar_challenge/core/design/app_tokens.g.dart';
 import 'package:resimilar_challenge/core/network/api_client.dart';
 import 'package:resimilar_challenge/core/session/session_store.dart';
 import 'package:resimilar_challenge/data/local/local_database.dart';
 import 'package:resimilar_challenge/data/repositories/resimilar_repository.dart';
 import 'package:resimilar_challenge/presentation/home/home_screen.dart';
+import 'package:resimilar_challenge/presentation/auth/auth_screen.dart';
+import 'package:resimilar_challenge/presentation/shared/update_screen.dart';
+import 'package:resimilar_challenge/presentation/auth/widgets/otp_code_input.dart';
 
 class _MemoryDatabase extends LocalDatabase {
   @override
@@ -24,15 +28,74 @@ class _MemoryDatabase extends LocalDatabase {
 }
 
 class _HomeRepository extends ResimilarRepository {
-  _HomeRepository() : super(ApiClient(), SessionStore(), _MemoryDatabase());
+  _HomeRepository({bool hasSuggestion = false})
+    : _hasSuggestion = hasSuggestion,
+      super(ApiClient(), SessionStore(), _MemoryDatabase());
+
+  final bool _hasSuggestion;
 
   @override
   Stream<List<ConnectivityResult>> get connectivityChanges => Stream.empty();
 
   @override
   Future<Map<String, dynamic>> state() async => {
-    'state': 'wait_next_round',
-    'next_round_at': '2026-10-20T12:00:00Z',
+    'state': _hasSuggestion ? 'suggestion' : 'wait_next_round',
+    if (!_hasSuggestion) ...{
+      'next_round_at': '2026-10-20T08:00:00-03:00',
+      'people_nearby': [
+        {'radius_km': 30, 'people': 5},
+        {'radius_km': 100, 'people': 100},
+        {'radius_km': 1000, 'people': 500},
+      ],
+    },
+  };
+
+  @override
+  Future<Map<String, dynamic>> suggestion() async => {
+    'pair_id': 'pair-1',
+    'person': {
+      'name': 'Roberto',
+      'age': 34,
+      'profession': 'Arquiteto',
+      'bio': 'Gosto de caminhar, cozinhar e de conversas sem pressa.',
+    },
+    'photos': const [],
+    'has_evaluated_you': true,
+    'indicators': {'compatibility': 81, 'similarity': 79},
+    'items': [
+      {
+        'label': 'Como é o seu horário?',
+        'their_value': {'display': 'Acordo cedo'},
+        'you_accept': {'display': 'Acordo cedo, depende do dia'},
+        'diverges': false,
+        'dealbreaker': false,
+      },
+      {
+        'label': 'Onde você se vê morando daqui a cinco anos?',
+        'their_value': {'display': 'Interior'},
+        'you_accept': {'display': 'Interior ou tanto faz'},
+        'diverges': false,
+        'dealbreaker': true,
+      },
+      {
+        'label': 'Que tipo de viagem você mais gosta de fazer?',
+        'their_value': {'display': 'Acampamento'},
+        'you_accept': {'display': 'Montanha, praia ou cidade'},
+        'diverges': true,
+        'dealbreaker': false,
+      },
+    ],
+    'by_category': [
+      {'label': 'Rotina', 'similarity': 86, 'compatibility': null},
+      {'label': 'Planos', 'similarity': 88, 'compatibility': 73},
+    ],
+    'distance': {
+      'band_km': {'min': 1, 'max': 5},
+      'your_radius_km': 30,
+      'outside_radius_due_to_flexibility': false,
+      'radius_expanded': false,
+      'person_can_relocate': false,
+    },
   };
 
   @override
@@ -41,6 +104,12 @@ class _HomeRepository extends ResimilarRepository {
     'text_scale_limit': 1.3,
     'reasons': {'min_selected': 1},
   };
+
+  @override
+  Future<Map<String, dynamic>> requestCode(
+    String phone,
+    String birthDate,
+  ) async => {'code_length': 6, 'resend_after': 60, 'expires_in': 1200};
 
   @override
   Future<Map<String, dynamic>> me() async => {
@@ -56,8 +125,42 @@ class _HomeRepository extends ResimilarRepository {
   @override
   Future<Map<String, dynamic>> catalog() async => {
     'version': 1,
-    'categories': [],
-    'items': [],
+    'categories': [
+      {'code': 'habits', 'label': 'Hábitos', 'position': 1},
+    ],
+    'items': [
+      {
+        'code': 'exercise',
+        'category': 'habits',
+        'label': 'Pratica exercício?',
+        'position': 1,
+        'type': 'single_choice',
+        'options': [
+          {'code': 'no', 'label': 'Não'},
+          {'code': 'sometimes', 'label': 'Às vezes'},
+          {'code': 'always', 'label': 'Sempre'},
+        ],
+        'hideable': true,
+      },
+    ],
+    'report_reasons': [
+      {'code': 'fake', 'label': 'Perfil falso'},
+      {'code': 'abuse', 'label': 'Fora das regras do aplicativo'},
+      {'code': 'offensive', 'label': 'Conteúdo ofensivo'},
+    ],
+    'decision_reasons': {
+      'meet': [
+        {'code': 'conversation', 'label': 'Deu vontade de conversar'},
+        {'code': 'humor', 'label': 'Parece ter bom humor'},
+      ],
+      'pass': [
+        {'code': 'no_connection', 'label': 'Não senti conexão'},
+        {
+          'code': 'not_match',
+          'label': 'Parece estar num momento diferente do meu',
+        },
+      ],
+    },
   };
 
   @override
@@ -67,6 +170,11 @@ class _HomeRepository extends ResimilarRepository {
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('pt_BR');
+    final figtree = FontLoader('Figtree')
+      ..addFont(rootBundle.load('assets/fonts/Figtree-400.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/Figtree-600.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/Figtree-700.ttf'));
+    await figtree.load();
     final phosphorFont =
         FontLoader('packages/phosphoricons_flutter/PhosphorRegular')..addFont(
           rootBundle.load(
@@ -222,7 +330,12 @@ void main() {
       tester.view.physicalSize = viewport.size;
       await tester.pumpWidget(
         MaterialApp(
-          home: HomeScreen(repository: _HomeRepository(), onLoggedOut: () {}),
+          theme: _visualTestTheme,
+          home: HomeScreen(
+            key: ValueKey<String>(viewport.name),
+            repository: _HomeRepository(hasSuggestion: true),
+            onLoggedOut: () {},
+          ),
         ),
       );
       await tester.pump(const Duration(seconds: 1));
@@ -241,4 +354,263 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets('renders the internal Find tabs and selected label', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(393, 852);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _visualTestTheme,
+        home: HomeScreen(
+          repository: _HomeRepository(hasSuggestion: true),
+          onLoggedOut: () {},
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.bySemanticsLabel('Denunciar e bloquear'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Indicadores').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Indicadores por categoria'), findsOneWidget);
+    await expectLater(
+      find.byKey(const ValueKey('main-bottom-navigation')),
+      matchesGoldenFile('goldens/find_internal_indicators_phone.png'),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('captures remaining internal tab states on a phone', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(393, 852);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _visualTestTheme,
+        home: HomeScreen(
+          repository: _HomeRepository(hasSuggestion: true),
+          onLoggedOut: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Características').first);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('main-bottom-navigation')),
+      matchesGoldenFile('goldens/find_internal_characteristics_phone.png'),
+    );
+    await tester.drag(
+      find.text('Onde você se vê morando daqui a cinco anos?'),
+      const Offset(0, -420),
+    );
+    await tester.pumpAndSettle();
+    final characteristicsScrollPosition = tester
+        .getTopLeft(find.text('Que tipo de viagem você mais gosta de fazer?'))
+        .dy;
+    await tester.tap(find.bySemanticsLabel('Indicadores').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Características').first);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .getTopLeft(find.text('Que tipo de viagem você mais gosta de fazer?'))
+          .dy,
+      closeTo(characteristicsScrollPosition, 1),
+      reason: 'alternar subabas deve preservar a posição de rolagem',
+    );
+    await expectLater(
+      find.byKey(const ValueKey('main-bottom-navigation')),
+      matchesGoldenFile(
+        'goldens/find_internal_characteristics_scrolled_phone.png',
+      ),
+    );
+
+    await tester.tap(find.bySemanticsLabel('Denunciar e bloquear'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('main-bottom-navigation')),
+      matchesGoldenFile('goldens/find_internal_report_phone.png'),
+    );
+    await tester.tap(find.text('Perfil falso'));
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.text('Conte o que aconteceu'),
+      const Offset(0, -420),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('main-bottom-navigation')),
+      matchesGoldenFile('goldens/find_internal_report_scrolled_phone.png'),
+    );
+
+    await tester.tap(find.bySemanticsLabel('Meu perfil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Características').first);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('main-bottom-navigation')),
+      matchesGoldenFile('goldens/profile_internal_characteristics_phone.png'),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('captures every Find subtab across responsive sizes', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final viewports = [
+      (name: 'phone', size: const Size(375, 812)),
+      (name: 'tablet', size: const Size(768, 1024)),
+      (name: 'desktop', size: const Size(1440, 900)),
+    ];
+    const tabs = [
+      (name: 'general', label: 'Geral'),
+      (name: 'indicators', label: 'Indicadores'),
+      (name: 'characteristics', label: 'Características'),
+      (name: 'report', label: 'Denunciar e bloquear'),
+    ];
+
+    for (final viewport in viewports) {
+      tester.view.physicalSize = viewport.size;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _visualTestTheme,
+          home: HomeScreen(
+            key: ValueKey<String>('find-${viewport.name}'),
+            repository: _HomeRepository(hasSuggestion: true),
+            onLoggedOut: () {},
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      for (final tab in tabs) {
+        if (tab.name != 'general') {
+          await tester.tap(find.bySemanticsLabel(tab.label).first);
+          await tester.pumpAndSettle();
+        }
+        await expectLater(
+          find.byKey(const ValueKey('main-bottom-navigation')),
+          matchesGoldenFile('goldens/find_${tab.name}_${viewport.name}.png'),
+        );
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('captures complete authentication and update screens', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final viewports = [
+      (name: 'phone', size: const Size(375, 812)),
+      (name: 'tablet', size: const Size(768, 1024)),
+      (name: 'desktop', size: const Size(1440, 900)),
+    ];
+
+    for (final viewport in viewports) {
+      tester.view.physicalSize = viewport.size;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _visualTestTheme,
+          home: AuthScreen(
+            repository: _HomeRepository(),
+            onAuthenticated: () {},
+            onUpdateRequired: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(Scaffold).first,
+        matchesGoldenFile('goldens/auth_entry_${viewport.name}.png'),
+      );
+      await tester.enterText(find.byType(TextField).first, '51987654321');
+      await tester.tap(find.byType(TextField).at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Enviar o código'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.byType(OtpCodeInput), findsOneWidget);
+      await expectLater(
+        find.byType(Scaffold).first,
+        matchesGoldenFile('goldens/auth_code_${viewport.name}.png'),
+      );
+      await tester.pumpWidget(
+        MaterialApp(theme: _visualTestTheme, home: const UpdateScreen()),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(Scaffold).first,
+        matchesGoldenFile('goldens/update_${viewport.name}.png'),
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
 }
+
+final _visualTestTheme = ThemeData(
+  useMaterial3: true,
+  scaffoldBackgroundColor: AppColors.colorSurfaceRaised,
+  fontFamily: AppType.fontFamilySans,
+  colorScheme: const ColorScheme.light(
+    primary: AppColors.colorBrandDefault,
+    onPrimary: AppColors.colorContentOnBrand,
+    secondary: AppColors.colorContentDefault,
+    surface: AppColors.colorSurfaceRaised,
+    onSurface: AppColors.colorContentDefault,
+    error: AppColors.colorErrorDefault,
+    onError: AppColors.colorContentInverse,
+  ),
+  cardTheme: CardThemeData(
+    color: AppColors.colorSurfaceRaised,
+    elevation: 0,
+    margin: EdgeInsets.zero,
+    shape: RoundedRectangleBorder(
+      side: BorderSide(color: AppColors.colorBorderSubtle),
+      borderRadius: BorderRadius.all(Radius.circular(AppRadius.radiusCard)),
+    ),
+  ),
+  filledButtonTheme: FilledButtonThemeData(
+    style: ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(0, 48)),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(AppRadius.radiusControl),
+          ),
+        ),
+      ),
+    ),
+  ),
+  outlinedButtonTheme: OutlinedButtonThemeData(
+    style: ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(0, 48)),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(AppRadius.radiusControl),
+          ),
+        ),
+      ),
+    ),
+  ),
+);

@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../core/design/app_tokens.g.dart';
 import '../../core/network/api_client.dart';
 import '../../data/repositories/resimilar_repository.dart';
 import '../shared/widgets.dart';
+import 'widgets/otp_code_input.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({
@@ -68,11 +70,11 @@ class _AuthScreenState extends State<AuthScreen> {
   final _phone = TextEditingController();
   final _birthDate = TextEditingController();
   final _code = TextEditingController();
+  final _codeFocus = FocusNode();
   bool _codeSent = false;
   bool _accountNotFound = false;
   bool _busy = false;
   String? _error;
-  String _maskedPhone = '';
   int _resendSeconds = 0;
   int _expiresSeconds = 0;
   int _codeLength = 6;
@@ -80,11 +82,23 @@ class _AuthScreenState extends State<AuthScreen> {
   Timer? _timer;
 
   @override
+  void initState() {
+    super.initState();
+    _codeFocus.addListener(_onCodeFocusChanged);
+  }
+
+  void _onCodeFocusChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
     _timer?.cancel();
     _phone.dispose();
     _birthDate.dispose();
     _code.dispose();
+    _codeFocus.removeListener(_onCodeFocusChanged);
+    _codeFocus.dispose();
     super.dispose();
   }
 
@@ -178,7 +192,6 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   void _acceptCodeResponse(Map<String, dynamic> response) {
-    _maskedPhone = response['phone_masked']?.toString() ?? _phone.text;
     _codeLength = (response['code_length'] as num?)?.toInt() ?? 6;
     _code.clear();
     _attemptsLeft = 0;
@@ -208,7 +221,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   String _formatDuration(int seconds) =>
-      '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
+      '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
   String _friendlyError(ApiFailure failure) => switch (failure.code) {
     'account_not_found' =>
@@ -242,65 +255,131 @@ class _AuthScreenState extends State<AuthScreen> {
                   children: [
                     const SizedBox(height: AppSpace.space2Xl),
                     Text(
-                      'Resimilar',
-                      textAlign: TextAlign.center,
-                      style: AppType.styles['text-title-lg']?.copyWith(
-                        color: AppColors.colorBrandDefault,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpace.space2Xl),
-                    Text(
-                      _codeSent
-                          ? 'Entre com seu código'
-                          : 'Que bom ter você por aqui',
+                      _codeSent ? 'Digite o código' : 'Como falamos com você',
                       style: AppType.styles['text-title-lg'],
                     ),
                     const SizedBox(height: AppSpace.spaceSm),
                     Text(
                       _codeSent
-                          ? 'Enviamos um código para $_maskedPhone.'
-                          : 'Entre com seu telefone e sua data de nascimento.',
+                          ? 'Para este desafio, use o código 246810. Ele não é enviado por SMS; o servidor valida o código e o prazo.'
+                          : 'Pedimos seu telefone para saber se você já tem conta no Resimilar e para devolver o acesso se um dia você perder o caminho de entrada.',
                       style: AppType.styles['text-body']?.copyWith(
                         color: AppColors.colorContentMuted,
                       ),
                     ),
-                    const SizedBox(height: AppSpace.spaceLg),
+                    const SizedBox(height: AppSpace.space2Xl),
                     if (!_codeSent) ...[
-                      TextField(
-                        controller: _phone,
-                        keyboardType: TextInputType.phone,
-                        inputFormatters: [const BrazilianPhoneFormatter()],
-                        decoration: const InputDecoration(
-                          labelText: 'Telefone',
-                          hintText: '(51) 99000-0001',
-                        ),
+                      Text(
+                        'Telefone',
+                        style: AppType.styles['text-body-strong'],
                       ),
-                      const SizedBox(height: AppSpace.spaceMd),
+                      const SizedBox(height: AppSpace.spaceXs),
+                      Row(
+                        children: [
+                          Container(
+                            width: 74,
+                            constraints: const BoxConstraints(minHeight: 48),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpace.spaceSm,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.colorSurfaceField,
+                              border: Border.all(
+                                color: AppColors.colorBorderField,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.radiusControl,
+                              ),
+                            ),
+                            child: const Center(child: Text('+55')),
+                          ),
+                          const SizedBox(width: AppSpace.spaceXs),
+                          Expanded(
+                            child: TextField(
+                              controller: _phone,
+                              keyboardType: TextInputType.phone,
+                              inputFormatters: [
+                                const BrazilianPhoneFormatter(),
+                              ],
+                              decoration: const InputDecoration(
+                                hintText: '(51) 9 0000-0000',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpace.spaceLg),
+                      Text(
+                        'Data de nascimento',
+                        style: AppType.styles['text-body-strong'],
+                      ),
+                      const SizedBox(height: AppSpace.spaceXs),
                       TextField(
                         controller: _birthDate,
                         readOnly: true,
                         onTap: _pickBirthDate,
                         decoration: const InputDecoration(
-                          labelText: 'Data de nascimento',
-                          hintText: 'DD/MM/AAAA',
-                          suffixIcon: Icon(Icons.calendar_today),
+                          hintText: 'dd/mm/aaaa',
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.spaceLg),
+                      Text(
+                        'O Resimilar é restrito a maiores de 18 anos.',
+                        style: AppType.styles['text-body-sm']?.copyWith(
+                          color: AppColors.colorContentMuted,
                         ),
                       ),
                     ] else ...[
-                      TextField(
+                      OtpCodeInput(
                         controller: _code,
-                        keyboardType: TextInputType.number,
-                        maxLength: _codeLength,
-                        decoration: const InputDecoration(
-                          labelText: 'Código de acesso',
-                        ),
+                        focusNode: _codeFocus,
+                        length: _codeLength,
+                        onChanged: () => setState(() {}),
+                        onSubmitted: _verify,
                       ),
                       Text(
                         _expiresSeconds == 0
-                            ? 'O código expirou. Peça um novo para continuar.'
-                            : 'Este código expira em ${_formatDuration(_expiresSeconds)}.',
+                            ? 'O código expirou. Peça outro para continuar.'
+                            : 'O código expira em ${_formatDuration(_expiresSeconds)}.',
                         style: AppType.styles['text-body-sm']?.copyWith(
                           color: AppColors.colorContentMuted,
+                        ),
+                      ),
+                    ],
+                    if (_error != null) ...[
+                      const SizedBox(height: AppSpace.spaceMd),
+                      InlineNotice(message: _error!, error: true),
+                    ],
+                    const SizedBox(height: AppSpace.spaceLg),
+                    FilledButton(
+                      onPressed:
+                          _busy ||
+                              (!_codeSent && _resendSeconds > 0) ||
+                              (_codeSent && _code.text.length != _codeLength)
+                          ? null
+                          : (_codeSent ? _verify : _requestCode),
+                      child: _busy
+                          ? const SizedBox(
+                              width: AppSize.sizeIconMd,
+                              height: AppSize.sizeIconMd,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(_codeSent ? 'Confirmar' : 'Enviar o código'),
+                    ),
+                    if (_codeSent) ...[
+                      const SizedBox(height: AppSpace.spaceMd),
+                      TextButton.icon(
+                        onPressed: _resendSeconds == 0 && !_busy
+                            ? _requestCode
+                            : null,
+                        icon: const PhosphorIcon(
+                          PhosphorIconsRegular.clock,
+                          size: AppSize.sizeIconMd,
+                        ),
+                        label: Text(
+                          _resendSeconds == 0
+                              ? 'Pedir outro código'
+                              : 'Pedir outro código em ${_formatDuration(_resendSeconds)}',
                         ),
                       ),
                       TextButton(
@@ -312,34 +391,33 @@ class _AuthScreenState extends State<AuthScreen> {
                         },
                         child: const Text('Trocar o número'),
                       ),
-                      TextButton(
-                        onPressed: _resendSeconds == 0 && !_busy
-                            ? _requestCode
-                            : null,
+                      const SizedBox(height: AppSpace.spaceLg),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(AppSpace.spaceMd),
+                        decoration: BoxDecoration(
+                          color: AppColors.colorSurfaceDefault,
+                          borderRadius: BorderRadius.circular(
+                            AppRadius.radiusSheet,
+                          ),
+                        ),
                         child: Text(
-                          _resendSeconds == 0
-                              ? 'Pedir outro código'
-                              : 'Você poderá pedir outro em $_resendSeconds s',
+                          'O código deste desafio é 246810. O servidor controla o prazo e o limite de tentativas; depois disso, peça um novo código.',
+                          style: AppType.styles['text-body-sm']?.copyWith(
+                            color: AppColors.colorContentMuted,
+                          ),
+                        ),
+                      ),
+                    ] else ...[
+                      const SizedBox(height: AppSpace.spaceLg),
+                      Text(
+                        'Após informar seus dados, use o código 246810 deste desafio. Não há envio por SMS; o servidor valida o código e o prazo.',
+                        textAlign: TextAlign.center,
+                        style: AppType.styles['text-body-sm']?.copyWith(
+                          color: AppColors.colorContentMuted,
                         ),
                       ),
                     ],
-                    if (_error != null) ...[
-                      const SizedBox(height: AppSpace.spaceMd),
-                      InlineNotice(message: _error!, error: true),
-                    ],
-                    const SizedBox(height: AppSpace.spaceLg),
-                    FilledButton(
-                      onPressed: _busy || (!_codeSent && _resendSeconds > 0)
-                          ? null
-                          : (_codeSent ? _verify : _requestCode),
-                      child: _busy
-                          ? const SizedBox(
-                              width: AppSize.sizeIconMd,
-                              height: AppSize.sizeIconMd,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(_codeSent ? 'Continuar' : 'Entrar'),
-                    ),
                   ],
                 ),
         ),

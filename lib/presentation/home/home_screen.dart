@@ -183,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen>
                     final cellWidth =
                         MediaQuery.sizeOf(context).width.clamp(0.0, 640.0) /
                         _tabs.length;
-                    final notchWidth = (cellWidth + 20).clamp(0.0, 76.0);
+                    final notchWidth = (cellWidth + 12).clamp(0.0, 64.0);
                     return Expanded(
                       child: Semantics(
                         label: _tabs[index].label,
@@ -202,13 +202,13 @@ class _HomeScreenState extends State<HomeScreen>
                                     duration: tabAnimationDuration,
                                     curve: Curves.easeOutCubic,
                                     width: selected ? notchWidth : 0,
-                                    height: 68,
+                                    height: 64,
                                     decoration: BoxDecoration(
                                       color: selected
                                           ? AppColors.colorSurfaceRaised
                                           : Colors.transparent,
                                       borderRadius: const BorderRadius.vertical(
-                                        bottom: Radius.circular(36),
+                                        bottom: Radius.circular(32),
                                       ),
                                     ),
                                   ),
@@ -217,8 +217,8 @@ class _HomeScreenState extends State<HomeScreen>
                                   child: AnimatedContainer(
                                     duration: tabAnimationDuration,
                                     curve: Curves.easeOutCubic,
-                                    width: selected ? 48 : 36,
-                                    height: selected ? 48 : 36,
+                                    width: selected ? 40 : 30,
+                                    height: selected ? 40 : 30,
                                     decoration: BoxDecoration(
                                       color: selected
                                           ? AppColors.colorSurfaceRaised
@@ -235,7 +235,9 @@ class _HomeScreenState extends State<HomeScreen>
                                     child: Center(
                                       child: PhosphorIcon(
                                         _tabs[index].icon,
-                                        size: AppSize.sizeIconMd,
+                                        size: selected
+                                            ? AppSize.sizeIconMd
+                                            : AppSize.sizeIconSm,
                                         color: selected
                                             ? AppColors.colorBrandDefault
                                             : AppColors.colorContentDefault,

@@ -33,6 +33,7 @@ flutter:
     - assets/design-tokens/Tokens_Primitives_Value_2026-10-16.json
     - assets/design-tokens/Tokens_Semantic_Light_2026-10-16.json
     - assets/design-tokens/text-styles.json
+    - assets/images/illustrations/wait_next_round.png
   fonts:
     - family: Figtree
       fonts:

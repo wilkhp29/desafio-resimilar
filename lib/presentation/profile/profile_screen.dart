@@ -403,7 +403,9 @@ class ProfileScreenState extends State<ProfileScreen> {
       return Column(
         children: [
           if (!_online) const NetworkBanner(),
-          const Expanded(child: BusyView()),
+          const Expanded(
+            child: AppFrame(child: AppContentSurface(child: BusyView())),
+          ),
         ],
       );
     }
@@ -412,11 +414,16 @@ class ProfileScreenState extends State<ProfileScreen> {
         children: [
           if (!_online) const NetworkBanner(),
           Expanded(
-            child: StateContent(
-              title: 'Meu Perfil',
-              description: _notice ?? 'Não foi possível carregar seus dados.',
-              action: 'Tentar novamente',
-              onAction: reload,
+            child: AppFrame(
+              child: AppContentSurface(
+                child: StateContent(
+                  title: 'Meu Perfil',
+                  description:
+                      _notice ?? 'Não foi possível carregar seus dados.',
+                  action: 'Tentar novamente',
+                  onAction: reload,
+                ),
+              ),
             ),
           ),
         ],
@@ -447,17 +454,18 @@ class ProfileScreenState extends State<ProfileScreen> {
                   child: AppContentSurface(
                     child: TabContentTransition(
                       index: _tab,
-                      child: _tab == 0
-                          ? _general()
-                          : IgnorePointer(
-                              ignoring: _editingLocked,
-                              child: Opacity(
-                                opacity: _editingLocked
-                                    ? AppOpacity.opacityInert
-                                    : 1,
-                                child: _characteristics(),
-                              ),
-                            ),
+                      children: [
+                        _general(),
+                        IgnorePointer(
+                          ignoring: _editingLocked,
+                          child: Opacity(
+                            opacity: _editingLocked
+                                ? AppOpacity.opacityInert
+                                : 1,
+                            child: _characteristics(),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -572,7 +580,10 @@ class ProfileScreenState extends State<ProfileScreen> {
   Widget _readOnlyField(String value, {bool multiline = false}) => Container(
     width: double.infinity,
     constraints: multiline ? const BoxConstraints(minHeight: 92) : null,
-    padding: const EdgeInsets.all(AppSpace.spaceMd),
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSpace.spaceMd,
+      vertical: AppSpace.spaceSm,
+    ),
     decoration: BoxDecoration(
       color: AppColors.colorSurfaceField,
       border: Border.all(color: AppColors.colorBorderField),
@@ -962,8 +973,8 @@ class _ProfilePhotosState extends State<_ProfilePhotos> {
                       : const ColoredBox(
                           color: AppColors.colorSurfaceMedia,
                           child: Center(
-                            child: Icon(
-                              Icons.person,
+                            child: PhosphorIcon(
+                              PhosphorIconsRegular.image,
                               size: AppSize.sizeTargetMin,
                             ),
                           ),

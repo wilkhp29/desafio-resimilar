@@ -42,7 +42,7 @@ class FindScreenState extends State<FindScreen> {
   final _comment = TextEditingController();
   final _reportComment = TextEditingController();
   String? _reportReason;
-  bool _blockAlso = false;
+  bool _blockAlso = true;
   bool _saving = false;
 
   @override
@@ -300,7 +300,9 @@ class FindScreenState extends State<FindScreen> {
       return Column(
         children: [
           if (!_online) const NetworkBanner(),
-          const Expanded(child: BusyView()),
+          const Expanded(
+            child: AppFrame(child: AppContentSurface(child: BusyView())),
+          ),
         ],
       );
     }
@@ -309,13 +311,17 @@ class FindScreenState extends State<FindScreen> {
         children: [
           if (!_online) const NetworkBanner(),
           Expanded(
-            child: StateContent(
-              title: _online ? 'Encontrar' : 'Sem conexão',
-              description:
-                  _error ??
-                  'Não há um perfil guardado para mostrar enquanto o servidor está indisponível.',
-              action: 'Tentar novamente',
-              onAction: reload,
+            child: AppFrame(
+              child: AppContentSurface(
+                child: StateContent(
+                  title: _online ? 'Encontrar' : 'Sem internet',
+                  description:
+                      _error ??
+                      'Não há uma sugestão guardada para mostrar enquanto o servidor está indisponível.',
+                  action: 'Tentar novamente',
+                  onAction: reload,
+                ),
+              ),
             ),
           ),
         ],
@@ -351,13 +357,19 @@ class FindScreenState extends State<FindScreen> {
       'Geral',
       'Indicadores',
       'Características',
-      'Denunciar e bloquear',
+      'Denunciar',
     ];
     return AppFrame(
       child: Column(
         children: [
           PillTabs(
             labels: labels,
+            accessibilityLabels: const [
+              'Geral',
+              'Indicadores',
+              'Características',
+              'Denunciar e bloquear',
+            ],
             icons: const [
               PhosphorIconsRegular.identificationCard,
               PhosphorIconsRegular.chartBar,
@@ -379,15 +391,15 @@ class FindScreenState extends State<FindScreen> {
                   Expanded(
                     child: TabContentTransition(
                       index: _tab,
-                      child: [
+                      children: [
                         _generalTab(),
                         _indicatorsTab(),
                         _characteristicsTab(),
                         _reportTab(),
-                      ][_tab],
+                      ],
                     ),
                   ),
-                  if (_online)
+                  if (_online && _tab == 0)
                     SafeArea(
                       top: false,
                       bottom: false,
@@ -794,21 +806,40 @@ class FindScreenState extends State<FindScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionTitle('Denunciar este perfil'),
-              DropdownButtonFormField<String>(
-                decoration: const InputDecoration(labelText: 'Motivo'),
-                initialValue: _reportReason,
-                items: reasons
-                    .map(
-                      (reason) => DropdownMenuItem(
-                        value: reason['code'].toString(),
-                        child: Text(reason['label'].toString()),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (value) => setState(() => _reportReason = value),
+              Text(
+                'Denunciar ou bloquear',
+                style: AppType.styles['text-title-lg'],
+              ),
+              const SizedBox(height: AppSpace.spaceXs),
+              Text(
+                'Sua denúncia vai para nossa moderação. Ninguém fica sabendo quem denunciou.',
+                style: AppType.styles['text-body-sm']?.copyWith(
+                  color: AppColors.colorContentMuted,
+                ),
               ),
               const SizedBox(height: AppSpace.spaceMd),
+              Text('Motivo', style: AppType.styles['text-body-strong']),
+              RadioGroup<String>(
+                groupValue: _reportReason,
+                onChanged: (value) => setState(() => _reportReason = value),
+                child: Column(
+                  children: reasons
+                      .map(
+                        (reason) => RadioListTile<String>(
+                          value: reason['code'].toString(),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(reason['label'].toString()),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+              const SizedBox(height: AppSpace.spaceMd),
+              Text(
+                'Conte o que aconteceu',
+                style: AppType.styles['text-body-strong'],
+              ),
+              const SizedBox(height: AppSpace.spaceXs),
               TextField(
                 controller: _reportComment,
                 maxLength:
@@ -816,86 +847,124 @@ class FindScreenState extends State<FindScreen> {
                     500,
                 maxLines: 4,
                 decoration: const InputDecoration(
-                  labelText: 'Conte mais (opcional)',
+                  hintText: 'Escreva aqui sua denúncia…',
                 ),
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Bloquear também esta pessoa'),
-                value: _blockAlso,
-                onChanged: (value) => setState(() => _blockAlso = value),
+              const SizedBox(height: AppSpace.spaceSm),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.colorSurfaceDefault,
+                  borderRadius: BorderRadius.circular(AppRadius.radiusControl),
+                ),
+                child: SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.spaceSm,
+                  ),
+                  title: const Text('Bloquear também esta pessoa'),
+                  value: _blockAlso,
+                  onChanged: (value) => setState(() => _blockAlso = value),
+                ),
               ),
-              FilledButton(
-                onPressed: _reportReason == null || _saving
-                    ? null
-                    : () async {
-                        final messenger = ScaffoldMessenger.of(context);
-                        setState(() {
-                          _saving = true;
-                          _error = null;
-                        });
-                        try {
-                          await widget.repository.api.post(
-                            '/suggestion/${_suggestion!['pair_id']}/report',
-                            bearer: widget.repository.token,
-                            body: {
-                              'reason': _reportReason,
-                              'text': _reportComment.text.trim().isEmpty
-                                  ? null
-                                  : _reportComment.text.trim(),
-                            },
-                          );
-                          if (_blockAlso) {
-                            final result =
-                                await widget.repository.api.post(
-                                      '/suggestion/${_suggestion!['pair_id']}/block',
-                                      bearer: widget.repository.token,
-                                      body: const {},
-                                    )
-                                    as Map<String, dynamic>;
-                            _suggestion = null;
-                            await widget.repository.local.clearSuggestion();
-                            if (mounted) {
+              const SizedBox(height: AppSpace.spaceMd),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.colorErrorDefault,
+                    side: const BorderSide(
+                      color: AppColors.colorErrorDefault,
+                      width: AppBorder.borderHairline,
+                    ),
+                    minimumSize: const Size(double.infinity, 48),
+                  ),
+                  onPressed: _reportReason == null || _saving
+                      ? null
+                      : () async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          setState(() {
+                            _saving = true;
+                            _error = null;
+                          });
+                          try {
+                            await widget.repository.api.post(
+                              '/suggestion/${_suggestion!['pair_id']}/report',
+                              bearer: widget.repository.token,
+                              body: {
+                                'reason': _reportReason,
+                                'text': _reportComment.text.trim().isEmpty
+                                    ? null
+                                    : _reportComment.text.trim(),
+                              },
+                            );
+                            if (_blockAlso) {
+                              final result =
+                                  await widget.repository.api.post(
+                                        '/suggestion/${_suggestion!['pair_id']}/block',
+                                        bearer: widget.repository.token,
+                                        body: const {},
+                                      )
+                                      as Map<String, dynamic>;
+                              _suggestion = null;
+                              await widget.repository.local.clearSuggestion();
+                              if (mounted) {
+                                setState(() {
+                                  _accountState = AccountState.fromJson(result);
+                                  _online = true;
+                                  _error = null;
+                                });
+                              }
+                            } else if (mounted) {
+                              setState(() => _online = true);
+                              messenger.showSnackBar(
+                                const SnackBar(
+                                  content: Text('Denúncia enviada.'),
+                                ),
+                              );
+                            }
+                          } on ApiFailure catch (failure) {
+                            if (failure.updateRequired) {
+                              widget.onUpdateRequired();
+                            } else if (failure.isUnauthorized) {
+                              await widget.repository.logout();
+                              widget.onLoggedOut();
+                            } else if (mounted) {
                               setState(() {
-                                _accountState = AccountState.fromJson(result);
-                                _online = true;
-                                _error = null;
+                                _online = !failure.isOffline;
+                                _error = _message(failure);
                               });
                             }
-                          } else if (mounted) {
-                            setState(() => _online = true);
-                            messenger.showSnackBar(
-                              const SnackBar(
-                                content: Text('Denúncia enviada.'),
-                              ),
-                            );
+                          } finally {
+                            if (mounted) setState(() => _saving = false);
                           }
-                        } on ApiFailure catch (failure) {
-                          if (failure.updateRequired) {
-                            widget.onUpdateRequired();
-                          } else if (failure.isUnauthorized) {
-                            await widget.repository.logout();
-                            widget.onLoggedOut();
-                          } else if (mounted) {
-                            setState(() {
-                              _online = !failure.isOffline;
-                              _error = _message(failure);
-                            });
-                          }
-                        } finally {
-                          if (mounted) setState(() => _saving = false);
-                        }
-                      },
-                child: const Text('Enviar denúncia'),
+                        },
+                  child: const Text('Denunciar'),
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpace.spaceMd),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpace.spaceSm),
+          child: Row(
+            children: [
+              Expanded(child: Divider()),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpace.spaceSm),
+                child: Text('ou'),
+              ),
+              Expanded(child: Divider()),
+            ],
+          ),
+        ),
         OutlinedButton.icon(
-          onPressed: _block,
+          onPressed: _saving ? null : _block,
           icon: const PhosphorIcon(PhosphorIconsRegular.prohibit),
-          label: const Text('Bloquear pessoa'),
+          label: const Text('Apenas bloquear (sem denunciar)'),
+        ),
+        const SizedBox(height: AppSpace.spaceXs),
+        const InlineNotice(
+          message:
+              'Bloquear encerra a avaliação deste perfil. A denúncia não decide nada.',
         ),
         if (reasons.isEmpty)
           const Padding(
@@ -913,7 +982,6 @@ class FindScreenState extends State<FindScreen> {
   Widget _pendingView(FindDestination destination) {
     final pending =
         _accountState!.data['pending'] as Map<String, dynamic>? ?? {};
-    final name = pending['person']?['name']?.toString() ?? 'esta avaliação';
     if (destination == FindDestination.step2) {
       return ListView(
         padding: const EdgeInsets.all(AppSpace.spaceMd),
@@ -922,34 +990,131 @@ class FindScreenState extends State<FindScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Sobre sua avaliação de $name',
-                  style: AppType.styles['text-title-lg'],
-                ),
-                const SizedBox(height: AppSpace.spaceLg),
-                Text('Que nota você dá para essa experiência?  $_rating'),
-                Slider(
-                  value: _rating.toDouble(),
-                  min: 1,
-                  max: 10,
-                  divisions: 9,
-                  label: '$_rating',
-                  onChanged: (v) => setState(() => _rating = v.round()),
+                Row(
+                  children: [
+                    const PhosphorIcon(
+                      PhosphorIconsRegular.checkCircle,
+                      size: AppSize.sizeIconLg,
+                    ),
+                    const SizedBox(width: AppSpace.spaceSm),
+                    Expanded(
+                      child: Text(
+                        'Sua decisão foi registrada.',
+                        style: AppType.styles['text-title-sm'],
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpace.spaceMd),
-                const Text('Você gostaria de conversar com essa pessoa?'),
+                Text(
+                  'Faltam duas perguntas rápidas. Elas são só nossas: a outra pessoa nunca vê nenhuma das duas respostas.',
+                  style: AppType.styles['text-body']?.copyWith(
+                    color: AppColors.colorContentMuted,
+                  ),
+                ),
+                const SizedBox(height: AppSpace.spaceLg),
+                Text(
+                  'De 1 a 10, quanto este perfil despertou a sua curiosidade?',
+                  style: AppType.styles['text-title-sm'],
+                ),
+                const SizedBox(height: AppSpace.spaceSm),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final spacing = AppSpace.spaceXs;
+                    final tileWidth = (constraints.maxWidth - spacing * 4) / 5;
+                    return Wrap(
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      children: List.generate(10, (i) {
+                        final value = i + 1;
+                        final selected = _rating == value;
+                        return SizedBox(
+                          width: tileWidth,
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 48),
+                              padding: EdgeInsets.zero,
+                              foregroundColor: selected
+                                  ? AppColors.colorContentInverse
+                                  : AppColors.colorContentDefault,
+                              backgroundColor: selected
+                                  ? AppColors.colorContentDefault
+                                  : AppColors.colorSurfaceRaised,
+                              side: BorderSide(
+                                color: selected
+                                    ? AppColors.colorContentDefault
+                                    : AppColors.colorBorderField,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.radiusControl,
+                                ),
+                              ),
+                            ),
+                            onPressed: () => setState(() => _rating = value),
+                            child: Text('$value'),
+                          ),
+                        );
+                      }),
+                    );
+                  },
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(top: AppSpace.spaceXs),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [Text('1 · nada'), Text('10 · muito')],
+                  ),
+                ),
+                const SizedBox(height: AppSpace.spaceLg),
+                Text(
+                  'As fotos e a bio deram uma boa ideia de quem a pessoa é?',
+                  style: AppType.styles['text-title-sm'],
+                ),
+                const SizedBox(height: AppSpace.spaceSm),
                 RadioGroup<bool>(
                   groupValue: _answer,
                   onChanged: (value) => setState(() => _answer = value),
-                  child: const Column(
+                  child: Row(
                     children: [
-                      RadioListTile<bool>(value: true, title: Text('Sim')),
-                      RadioListTile<bool>(value: false, title: Text('Não')),
+                      for (final option in [false, true])
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              right: option ? 0 : AppSpace.spaceXs,
+                            ),
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(0, 48),
+                                foregroundColor: AppColors.colorContentDefault,
+                                side: BorderSide(
+                                  color: _answer == option
+                                      ? AppColors.colorContentDefault
+                                      : AppColors.colorBorderField,
+                                  width: _answer == option
+                                      ? AppBorder.borderEmphasis
+                                      : AppBorder.borderHairline,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.radiusControl,
+                                  ),
+                                ),
+                              ),
+                              onPressed: () => setState(() => _answer = option),
+                              child: Text(option ? 'Sim' : 'Não'),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
                 if (_error != null) InlineNotice(message: _error!, error: true),
+                const SizedBox(height: AppSpace.spaceMd),
                 FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                  ),
                   onPressed: _answer == null || _saving ? null : _submitStep2,
                   child: const Text('Continuar'),
                 ),
@@ -972,25 +1137,55 @@ class FindScreenState extends State<FindScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'O que pesou na sua escolha?',
+                decision == 'meet'
+                    ? 'O que mais te atraiu nesta pessoa?'
+                    : 'Por que esta pessoa não era para você?',
                 style: AppType.styles['text-title-lg'],
               ),
               const SizedBox(height: AppSpace.spaceSm),
               Text(
-                'Selecione os motivos que melhor representam sua decisão sobre $name.',
-              ),
-              ...available.map(
-                (reason) => CheckboxListTile(
-                  value: _reasons.contains(reason['code']),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(reason['label'].toString()),
-                  onChanged: (checked) => setState(
-                    () => checked == true
-                        ? _reasons.add(reason['code'].toString())
-                        : _reasons.remove(reason['code']),
-                  ),
+                'Pode marcar mais de um.',
+                style: AppType.styles['text-body']?.copyWith(
+                  color: AppColors.colorContentMuted,
                 ),
               ),
+              const SizedBox(height: AppSpace.spaceMd),
+              Wrap(
+                spacing: AppSpace.spaceXs,
+                runSpacing: AppSpace.spaceXs,
+                children: available.map((reason) {
+                  final code = reason['code'].toString();
+                  final selected = _reasons.contains(code);
+                  return ChoiceChip(
+                    label: Text(reason['label'].toString()),
+                    selected: selected,
+                    showCheckmark: true,
+                    checkmarkColor: AppColors.colorContentInverse,
+                    selectedColor: AppColors.colorContentDefault,
+                    backgroundColor: AppColors.colorSurfaceRaised,
+                    side: BorderSide(
+                      color: selected
+                          ? AppColors.colorContentDefault
+                          : AppColors.colorBorderField,
+                    ),
+                    labelStyle: AppType.styles['text-body-sm']?.copyWith(
+                      color: selected
+                          ? AppColors.colorContentInverse
+                          : AppColors.colorContentDefault,
+                    ),
+                    onSelected: (checked) => setState(
+                      () =>
+                          checked ? _reasons.add(code) : _reasons.remove(code),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: AppSpace.spaceLg),
+              Text(
+                'Quer contar melhor? (opcional)',
+                style: AppType.styles['text-body-strong'],
+              ),
+              const SizedBox(height: AppSpace.spaceXs),
               TextField(
                 controller: _comment,
                 maxLength:
@@ -999,13 +1194,25 @@ class FindScreenState extends State<FindScreen> {
                     300,
                 maxLines: 3,
                 decoration: const InputDecoration(
-                  labelText: 'Comentário (opcional)',
+                  hintText: 'Escreva com calma…',
                 ),
               ),
               if (_error != null) InlineNotice(message: _error!, error: true),
               FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                ),
                 onPressed: _saving ? null : _submitReasons,
-                child: const Text('Concluir avaliação'),
+                child: const Text('Enviar'),
+              ),
+              const SizedBox(height: AppSpace.spaceXs),
+              Center(
+                child: Text(
+                  'Nada disso é mostrado à outra pessoa.',
+                  style: AppType.styles['text-caption']?.copyWith(
+                    color: AppColors.colorContentMuted,
+                  ),
+                ),
               ),
             ],
           ),
@@ -1016,45 +1223,96 @@ class FindScreenState extends State<FindScreen> {
 
   Widget _stateView(FindDestination destination) {
     final data = _accountState!.data;
-    String date(dynamic value) {
-      if (value == null) return 'data indisponível';
-      final match = RegExp(
-        r'^(\d{4})-(\d{2})-(\d{2})',
-      ).firstMatch(value.toString());
-      if (match == null) return value.toString();
-      final serverCalendarDate = DateTime(
-        int.parse(match.group(1)!),
-        int.parse(match.group(2)!),
-        int.parse(match.group(3)!),
-      );
-      return DateFormat.yMMMMd('pt_BR').format(serverCalendarDate);
-    }
+    final nextRound = _formatServerDate(data['next_round_at']);
+    final nearbyRows = _nearbyRows(data['people_nearby']);
+    final nextRoundDetails = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SurfaceCard(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: AppSpace.space2Xs),
+                child: PhosphorIcon(
+                  PhosphorIconsRegular.clock,
+                  size: AppSize.sizeIconLg,
+                ),
+              ),
+              const SizedBox(width: AppSpace.spaceMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'A próxima rodada é $nextRound.',
+                      style: AppType.styles['text-body-strong'],
+                    ),
+                    const SizedBox(height: AppSpace.space2Xs),
+                    Text(
+                      'Avisaremos você quando ela chegar.',
+                      style: AppType.styles['text-body-sm']?.copyWith(
+                        color: AppColors.colorContentMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (nearbyRows != null) ...[
+          const SizedBox(height: AppSpace.spaceMd),
+          Text(
+            'Quantas pessoas existem perto de você',
+            style: AppType.styles['text-body-strong'],
+          ),
+          const SizedBox(height: AppSpace.spaceXs),
+          SurfaceCard(
+            padding: AppSpace.spaceSm,
+            child: Column(
+              children: [
+                _nearbyRow('Raio', 'Pessoas', heading: true),
+                const Divider(height: AppSpace.spaceMd),
+                ...nearbyRows,
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
 
     return switch (destination) {
       FindDestination.waitNext => StateContent(
         title: data['no_pair_this_round'] == true
-            ? 'Desta vez, não chegou uma sugestão'
-            : 'A próxima sugestão vem em breve',
+            ? 'Desta vez, não veio ninguém'
+            : 'Agora é só esperar a próxima rodada',
         description: data['no_pair_this_round'] == true
-            ? 'A comunidade próxima ainda está crescendo: ${_nearby(data['people_nearby'])}. Sua próxima rodada está prevista para ${date(data['next_round_at'])}.'
-            : 'Sua próxima rodada está prevista para ${date(data['next_round_at'])}. Vamos avisar quando chegar. ${_nearby(data['people_nearby'])}',
-        action: 'Atualizar',
-        onAction: reload,
+            ? 'A comunidade por perto ainda está crescendo. Sua próxima rodada chega em $nextRound.'
+            : 'Você já decidiu sobre a sugestão desta rodada. A próxima chega sozinha — até lá, não tem nada que você precise fazer.',
+        illustration: Image.asset(
+          'assets/images/illustrations/wait_next_round.png',
+          width: 176,
+          height: 176,
+          fit: BoxFit.contain,
+          semanticLabel: 'Gato dormindo sobre uma caixa de correio',
+        ),
+        details: nextRoundDetails,
       ),
       FindDestination.waitRecovery => StateContent(
-        title: 'Um tempo para respirar',
+        title: 'Encontrar está em período de recuperação',
         description:
-            'Encontrar reabre em ${date(data['recovery_until'])}. Avisaremos quando estiver disponível.',
+            'Encontrar reabre em ${_formatServerDate(data['recovery_until'])}. Avisaremos quando estiver disponível.',
       ),
       FindDestination.waitlist => StateContent(
-        title: 'Você está na fila',
+        title: 'A abertura está chegando',
         description:
-            'Sua posição na fila de abertura é ${data['waitlist_position'] ?? '—'}. Vamos avisar quando chegar sua vez.',
+            'Você está na posição ${data['waitlist_position'] ?? '—'} da fila. Avisaremos quando chegar sua vez.',
       ),
       FindDestination.locked => StateContent(
-        title: 'Encontrar está pausado',
+        title: 'Encontrar está fechado',
         description:
-            'Enquanto você tiver uma conexão ativa, uma nova sugestão fica pausada.',
+            'Encontrar fica fechado enquanto você tiver uma conexão ativa.',
         action: 'Ver conexões',
         onAction: widget.onGoConnections,
       ),
@@ -1074,22 +1332,78 @@ class FindScreenState extends State<FindScreen> {
     };
   }
 
-  String _nearby(dynamic values) {
-    if (values is! List) return '';
-    return values
-        .map((e) => '${e['people']} pessoas em ${e['radius_km']} km')
-        .join(' · ');
+  String _formatServerDate(dynamic value) {
+    if (value == null) return 'data indisponível';
+    final parsed = DateTime.tryParse(value.toString());
+    if (parsed == null) return value.toString();
+    // ISO 8601 timestamps carry an offset; parse them and display in the
+    // device's local timezone so the calendar date and period stay aligned.
+    final localDate = parsed.toLocal();
+    final period = switch (localDate.hour) {
+      >= 5 && < 12 => 'pela manhã',
+      >= 12 && < 18 => 'à tarde',
+      >= 18 && < 22 => 'à noite',
+      _ => 'de madrugada',
+    };
+    final fullDate = DateFormat(
+      "EEEE, d 'de' MMMM 'de' y",
+      'pt_BR',
+    ).format(localDate);
+    return '$fullDate, $period';
   }
+
+  List<Widget>? _nearbyRows(dynamic values) {
+    if (values is! List) return null;
+    final numberFormat = NumberFormat.decimalPattern('pt_BR');
+    return values.indexed.map((entry) {
+      final (index, value) = entry;
+      final row = value as Map<String, dynamic>;
+      return Column(
+        children: [
+          if (index > 0) const Divider(height: AppSpace.spaceMd),
+          _nearbyRow(
+            '${numberFormat.format(row['radius_km'])} km',
+            numberFormat.format(row['people']),
+          ),
+        ],
+      );
+    }).toList();
+  }
+
+  Widget _nearbyRow(String radius, String people, {bool heading = false}) =>
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            radius,
+            style: heading
+                ? AppType.styles['text-body-strong']?.copyWith(
+                    color: AppColors.colorContentMuted,
+                  )
+                : AppType.styles['text-body'],
+          ),
+          Text(
+            people,
+            style: heading
+                ? AppType.styles['text-body-strong']?.copyWith(
+                    color: AppColors.colorContentMuted,
+                  )
+                : AppType.styles['text-body'],
+          ),
+        ],
+      );
 }
 
 class PhotoCarousel extends StatefulWidget {
   const PhotoCarousel({
     required this.photos,
     required this.repository,
+    this.showCounter = true,
     super.key,
   });
   final List<Map<String, dynamic>> photos;
   final ResimilarRepository repository;
+  final bool showCounter;
   @override
   State<PhotoCarousel> createState() => _PhotoCarouselState();
 }
@@ -1107,31 +1421,68 @@ class _PhotoCarouselState extends State<PhotoCarousel> {
               borderRadius: BorderRadius.circular(AppRadius.radiusCard),
               child: AspectRatio(
                 aspectRatio: constraints.maxWidth > 520 ? 1.05 : 0.82,
-                child: PageView.builder(
-                  itemCount: widget.photos.length,
-                  onPageChanged: (value) => setState(() => index = value),
-                  itemBuilder: (context, page) {
-                    final photo = widget.photos[page];
-                    return FutureBuilder(
-                      future: PhotoRepository(widget.repository.api).image(
-                        photo['id'].toString(),
-                        photo['url'].toString(),
-                        widget.repository.token ?? '',
-                      ),
-                      builder: (context, snapshot) => snapshot.data != null
-                          ? Image.file(snapshot.data!, fit: BoxFit.cover)
-                          : const ColoredBox(
-                              color: AppColors.colorSurfaceMedia,
-                              child: Center(
-                                child: PhosphorIcon(
-                                  PhosphorIconsRegular.image,
-                                  size: AppSize.sizeTargetMin,
-                                  color: AppColors.colorContentInverse,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    PageView.builder(
+                      itemCount: widget.photos.length,
+                      onPageChanged: (value) => setState(() => index = value),
+                      itemBuilder: (context, page) {
+                        final photo = widget.photos[page];
+                        return FutureBuilder(
+                          future: PhotoRepository(widget.repository.api).image(
+                            photo['id'].toString(),
+                            photo['url'].toString(),
+                            widget.repository.token ?? '',
+                          ),
+                          builder: (context, snapshot) => snapshot.data != null
+                              ? Semantics(
+                                  label:
+                                      'Foto ${page + 1} de ${widget.photos.length}: ${photo['caption'] ?? ''}',
+                                  child: Image.file(
+                                    snapshot.data!,
+                                    fit: BoxFit.cover,
+                                  ),
+                                )
+                              : const ColoredBox(
+                                  color: AppColors.colorSurfaceMedia,
+                                  child: Center(
+                                    child: PhosphorIcon(
+                                      PhosphorIconsRegular.image,
+                                      size: AppSize.sizeTargetMin,
+                                      color: AppColors.colorContentInverse,
+                                    ),
+                                  ),
                                 ),
+                        );
+                      },
+                    ),
+                    if (widget.showCounter && widget.photos.length > 1)
+                      Positioned(
+                        top: AppSpace.spaceMd,
+                        right: AppSpace.spaceMd,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppColors.colorSurfaceInverse,
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.radiusPill,
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpace.spaceSm,
+                              vertical: AppSpace.space2Xs,
+                            ),
+                            child: Text(
+                              '${index + 1}/${widget.photos.length}',
+                              style: AppType.styles['text-body-sm']?.copyWith(
+                                color: AppColors.colorContentInverse,
                               ),
                             ),
-                    );
-                  },
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),

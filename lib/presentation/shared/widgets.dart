@@ -65,11 +65,11 @@ class AppFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.all(AppSpace.spaceXs),
+    margin: const EdgeInsets.all(AppSpace.spaceMd),
     padding: const EdgeInsets.all(AppSpace.spaceXs),
     decoration: BoxDecoration(
       color: AppColors.colorSurfaceDefault,
-      borderRadius: BorderRadius.circular(AppRadius.radiusCard),
+      borderRadius: BorderRadius.circular(AppRadius.radiusSheet),
     ),
     child: child,
   );
@@ -82,9 +82,7 @@ class AppContentSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: const BorderRadius.vertical(
-      bottom: Radius.circular(AppRadius.radiusCard),
-    ),
+    borderRadius: BorderRadius.circular(AppRadius.radiusCard),
     child: ColoredBox(color: AppColors.colorSurfaceRaised, child: child),
   );
 }
@@ -140,12 +138,16 @@ class StateContent extends StatelessWidget {
     required this.description,
     this.action,
     this.onAction,
+    this.illustration,
+    this.details,
     super.key,
   });
   final String title;
   final String description;
   final String? action;
   final VoidCallback? onAction;
+  final Widget? illustration;
+  final Widget? details;
   @override
   Widget build(BuildContext context) => Center(
     child: SingleChildScrollView(
@@ -156,12 +158,10 @@ class StateContent extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const PhosphorIcon(
-                PhosphorIconsRegular.sparkle,
-                size: AppSize.sizeIconLg,
-                color: AppColors.colorBrandDefault,
-              ),
-              const SizedBox(height: AppSpace.spaceMd),
+              if (illustration != null) ...[
+                illustration!,
+                const SizedBox(height: AppSpace.spaceMd),
+              ],
               Text(
                 title,
                 textAlign: TextAlign.center,
@@ -175,6 +175,10 @@ class StateContent extends StatelessWidget {
                   color: AppColors.colorContentMuted,
                 ),
               ),
+              if (details != null) ...[
+                const SizedBox(height: AppSpace.spaceLg),
+                details!,
+              ],
               if (action != null) ...[
                 const SizedBox(height: AppSpace.spaceLg),
                 FilledButton(onPressed: onAction, child: Text(action!)),
@@ -206,10 +210,12 @@ class PillTabs extends StatelessWidget {
     required this.icons,
     required this.index,
     required this.onChanged,
+    this.accessibilityLabels,
     super.key,
   });
   final List<String> labels;
   final List<IconData> icons;
+  final List<String>? accessibilityLabels;
   final int index;
   final ValueChanged<int> onChanged;
   @override
@@ -221,71 +227,108 @@ class PillTabs extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: constraints.maxWidth),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(
-                  labels.length,
-                  (i) => Semantics(
-                    label: labels[i],
-                    button: true,
-                    selected: index == i,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => onChanged(i),
-                      child: SizedBox(
-                        width: 56,
-                        height: 60,
-                        child: Center(
-                          child: AnimatedContainer(
-                            duration: animationDuration,
-                            width: index == i ? 48 : 40,
-                            height: index == i ? 48 : 40,
-                            decoration: BoxDecoration(
-                              color: AppColors.colorSurfaceRaised,
-                              shape: BoxShape.circle,
-                              border: index == i
-                                  ? Border.all(
-                                      color: AppColors.colorBrandDefault,
-                                      width: AppBorder.borderEmphasis,
-                                    )
-                                  : null,
-                            ),
-                            child: Center(
-                              child: PhosphorIcon(
-                                icons[i],
-                                size: AppSize.sizeIconSm,
-                                color: index == i
-                                    ? AppColors.colorBrandDefault
-                                    : AppColors.colorContentDefault,
+          builder: (context, constraints) {
+            final contentWidth = constraints.maxWidth < labels.length * 56.0
+                ? labels.length * 56.0
+                : constraints.maxWidth;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: contentWidth,
+                child: Column(
+                  children: [
+                    Row(
+                      children: List.generate(
+                        labels.length,
+                        (i) => Expanded(
+                          child: Semantics(
+                            label: accessibilityLabels?[i] ?? labels[i],
+                            button: true,
+                            selected: index == i,
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () => onChanged(i),
+                              child: SizedBox(
+                                height: 60,
+                                child: Center(
+                                  child: AnimatedContainer(
+                                    duration: animationDuration,
+                                    curve: Curves.easeOutCubic,
+                                    width: index == i ? 48 : 40,
+                                    height: index == i ? 48 : 40,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.colorSurfaceRaised,
+                                      shape: BoxShape.circle,
+                                      border: index == i
+                                          ? Border.all(
+                                              color:
+                                                  AppColors.colorBrandDefault,
+                                              width: AppBorder.borderEmphasis,
+                                            )
+                                          : null,
+                                    ),
+                                    child: Center(
+                                      child: PhosphorIcon(
+                                        icons[i],
+                                        size: AppSize.sizeIconSm,
+                                        color: index == i
+                                            ? AppColors.colorBrandDefault
+                                            : AppColors.colorContentDefault,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                    ColoredBox(
+                      color: AppColors.colorSurfaceRaised,
+                      child: Row(
+                        children: List.generate(
+                          labels.length,
+                          (i) => Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpace.space2Xs,
+                                vertical: AppSpace.space2Xs,
+                              ),
+                              child: i == index
+                                  ? SizedBox(
+                                      height: 20,
+                                      child: OverflowBox(
+                                        minWidth: 0,
+                                        maxWidth: contentWidth,
+                                        minHeight: 0,
+                                        maxHeight: 24,
+                                        alignment: Alignment.center,
+                                        child: Text(
+                                          labels[i],
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          textAlign: TextAlign.center,
+                                          style: AppType
+                                              .styles['text-caption-strong']
+                                              ?.copyWith(
+                                                color:
+                                                    AppColors.colorBrandDefault,
+                                              ),
+                                        ),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ),
-        ),
-        Container(
-          width: double.infinity,
-          color: AppColors.colorSurfaceRaised,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpace.spaceSm,
-            vertical: AppSpace.space2Xs,
-          ),
-          child: Text(
-            labels[index],
-            style: AppType.styles['text-caption-strong']?.copyWith(
-              color: AppColors.colorBrandDefault,
-            ),
-          ),
+            );
+          },
         ),
       ],
     );
@@ -295,36 +338,44 @@ class PillTabs extends StatelessWidget {
 class TabContentTransition extends StatelessWidget {
   const TabContentTransition({
     required this.index,
-    required this.child,
+    required this.children,
     super.key,
   });
 
   final int index;
-  final Widget child;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    return AnimatedSwitcher(
-      duration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 240),
-      reverseDuration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 180),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      transitionBuilder: (child, animation) => FadeTransition(
-        opacity: animation,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0.025, 0),
-            end: Offset.zero,
-          ).animate(animation),
-          child: child,
-        ),
-      ),
-      child: KeyedSubtree(key: ValueKey<int>(index), child: child),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (var childIndex = 0; childIndex < children.length; childIndex++)
+          Positioned.fill(
+            key: ValueKey<int>(childIndex),
+            child: AnimatedOpacity(
+              opacity: childIndex == index ? 1 : 0,
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 240),
+              curve: Curves.easeInOutCubic,
+              child: TickerMode(
+                enabled: childIndex == index,
+                child: IgnorePointer(
+                  ignoring: childIndex != index,
+                  child: ExcludeSemantics(
+                    excluding: childIndex != index,
+                    child: KeyedSubtree(
+                      key: ValueKey<int>(childIndex),
+                      child: children[childIndex],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

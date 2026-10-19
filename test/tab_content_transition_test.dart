@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:resimilar_challenge/presentation/shared/widgets.dart';
 
 void main() {
-  testWidgets('switches tab content through an animated switcher', (
+  testWidgets('switches tabs while retaining every tab subtree', (
     tester,
   ) async {
     var index = 0;
@@ -20,7 +20,7 @@ void main() {
                 Expanded(
                   child: TabContentTransition(
                     index: index,
-                    child: Text('aba-$index'),
+                    children: const [Text('aba-0'), Text('aba-1')],
                   ),
                 ),
               ],
@@ -30,9 +30,10 @@ void main() {
       ),
     );
     expect(find.text('aba-0'), findsOneWidget);
+    expect(find.text('aba-1'), findsOneWidget);
     await tester.tap(find.text('Trocar aba'));
     await tester.pump();
-    expect(find.byType(AnimatedSwitcher), findsOneWidget);
+    expect(find.byType(AnimatedOpacity), findsNWidgets(2));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('aba-1'), findsOneWidget);
   });
@@ -43,7 +44,10 @@ void main() {
         home: MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
           child: const Scaffold(
-            body: TabContentTransition(index: 0, child: Text('aba')),
+            body: TabContentTransition(
+              index: 0,
+              children: [Text('aba'), SizedBox.shrink()],
+            ),
           ),
         ),
       ),

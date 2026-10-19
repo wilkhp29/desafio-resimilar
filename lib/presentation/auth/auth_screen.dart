@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/design/app_tokens.g.dart';
 import '../../core/network/api_client.dart';
@@ -20,6 +21,31 @@ class AuthScreen extends StatefulWidget {
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
+}
+
+class BrazilianPhoneFormatter extends TextInputFormatter {
+  const BrazilianPhoneFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final limited = digits.length > 11 ? digits.substring(0, 11) : digits;
+    final output = StringBuffer();
+    for (var i = 0; i < limited.length; i++) {
+      if (i == 0) output.write('(');
+      if (i == 2) output.write(') ');
+      if (i == (limited.length == 11 ? 7 : 6)) output.write('-');
+      output.write(limited[i]);
+    }
+    final text = output.toString();
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
 }
 
 class _AuthScreenState extends State<AuthScreen> {
@@ -45,6 +71,14 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
+  String get _phoneForApi => _phone.text.replaceAll(RegExp(r'\D'), '');
+
+  String get _birthDateForApi {
+    final parts = _birthDate.text.split('/');
+    if (parts.length != 3) return '';
+    return '${parts[2]}-${parts[1]}-${parts[0]}';
+  }
+
   Future<void> _pickBirthDate() async {
     final date = await showDatePicker(
       context: context,
@@ -54,12 +88,14 @@ class _AuthScreenState extends State<AuthScreen> {
     );
     if (date != null) {
       _birthDate.text =
-          '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+          '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year.toString().padLeft(4, '0')}';
     }
   }
 
   Future<void> _requestCode() async {
-    if (_phone.text.trim().isEmpty || _birthDate.text.isEmpty) {
+    if (_phoneForApi.length < 10 ||
+        _phoneForApi.length > 11 ||
+        _birthDateForApi.isEmpty) {
       setState(() => _error = 'Informe seu telefone e sua data de nascimento.');
       return;
     }
@@ -69,8 +105,8 @@ class _AuthScreenState extends State<AuthScreen> {
     });
     try {
       final response = await widget.repository.requestCode(
-        _phone.text.trim(),
-        _birthDate.text,
+        _phoneForApi,
+        _birthDateForApi,
       );
       _acceptCodeResponse(response);
     } on ApiFailure catch (failure) {
@@ -82,8 +118,8 @@ class _AuthScreenState extends State<AuthScreen> {
         await Future<void>.delayed(const Duration(seconds: 2));
         try {
           final response = await widget.repository.requestCode(
-            _phone.text.trim(),
-            _birthDate.text,
+            _phoneForApi,
+            _birthDateForApi,
           );
           _acceptCodeResponse(response);
         } on ApiFailure catch (retryFailure) {
@@ -117,7 +153,7 @@ class _AuthScreenState extends State<AuthScreen> {
       _error = null;
     });
     try {
-      await widget.repository.verifyCode(_phone.text.trim(), _code.text);
+      await widget.repository.verifyCode(_phoneForApi, _code.text);
       FocusManager.instance.primaryFocus?.unfocus();
       widget.onAuthenticated();
     } on ApiFailure catch (failure) {
@@ -144,7 +180,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   void _acceptCodeResponse(Map<String, dynamic> response) {
-    _maskedPhone = response['phone_masked']?.toString() ?? _phone.text.trim();
+    _maskedPhone = response['phone_masked']?.toString() ?? _phone.text;
     _codeLength = (response['code_length'] as num?)?.toInt() ?? 6;
     _code.clear();
     _attemptsLeft = 0;
@@ -227,6 +263,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 TextField(
                   controller: _phone,
                   keyboardType: TextInputType.phone,
+                  inputFormatters: [const BrazilianPhoneFormatter()],
                   decoration: const InputDecoration(
                     labelText: 'Telefone',
                     hintText: '(51) 99000-0001',
@@ -239,7 +276,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   onTap: _pickBirthDate,
                   decoration: const InputDecoration(
                     labelText: 'Data de nascimento',
-                    hintText: 'AAAA-MM-DD',
+                    hintText: 'DD/MM/AAAA',
                     suffixIcon: Icon(Icons.calendar_today),
                   ),
                 ),

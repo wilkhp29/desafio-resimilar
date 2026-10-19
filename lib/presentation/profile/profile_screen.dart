@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../core/design/app_tokens.g.dart';
 import '../../core/network/api_client.dart';
@@ -36,6 +37,7 @@ class ProfileScreenState extends State<ProfileScreen> {
   String? _notice;
   bool _errorNotice = false;
   bool _loading = true;
+  bool _online = true;
   bool _syncing = false;
   int _tab = 0;
   String? _focusCode;
@@ -50,9 +52,10 @@ class ProfileScreenState extends State<ProfileScreen> {
     _connectivitySubscription = widget.repository.connectivityChanges.listen((
       results,
     ) {
-      if (results.any((result) => result != ConnectivityResult.none) &&
-          _queued.isNotEmpty) {
-        _sync();
+      if (results.every((result) => result == ConnectivityResult.none)) {
+        if (mounted) setState(() => _online = false);
+      } else if (!_loading) {
+        unawaited(_checkServerAndSync());
       }
     });
     reload();
@@ -79,6 +82,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       _answers = await widget.repository.answers();
       _queued = await widget.repository.local.queuedChanges();
       await _mergeQueue();
+      _online = true;
       await _sync();
     } on ApiFailure catch (failure) {
       if (failure.updateRequired) {
@@ -87,6 +91,7 @@ class ProfileScreenState extends State<ProfileScreen> {
         await widget.repository.logout();
         widget.onLoggedOut();
       } else if (failure.isOffline) {
+        _online = false;
         _catalog ??= await widget.repository.local.readCatalog();
         _answers = await widget.repository.local.readAnswers();
         _queued = await widget.repository.local.queuedChanges();
@@ -214,6 +219,8 @@ class ProfileScreenState extends State<ProfileScreen> {
         final rejected = (result['rejected'] as List? ?? const [])
             .cast<Map<String, dynamic>>();
         _queued = await widget.repository.local.queuedChanges();
+        await _mergeQueue();
+        _online = true;
         if (rejected.isNotEmpty) {
           _notice = rejected
               .map(
@@ -241,15 +248,36 @@ class ProfileScreenState extends State<ProfileScreen> {
             'A avaliação está em andamento. Suas alterações continuam guardadas e serão enviadas quando ela terminar.';
         _errorNotice = true;
       } else if (failure.status == 409 && failure.code == 'catalog_outdated') {
-        await widget.repository.catalog();
-        await widget.repository.syncAnswers();
+        _notice =
+            'O catálogo mudou durante a sincronização. Suas alterações continuam guardadas; tente novamente.';
+        _errorNotice = true;
       } else if (!failure.isOffline) {
         _notice = 'Não foi possível sincronizar suas alterações.';
         _errorNotice = true;
+      } else {
+        _online = false;
       }
     } finally {
       _syncing = false;
       if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> _checkServerAndSync() async {
+    try {
+      await widget.repository.config();
+      if (!mounted) return;
+      setState(() => _online = true);
+      await _sync();
+    } on ApiFailure catch (failure) {
+      if (failure.updateRequired) {
+        widget.onUpdateRequired();
+      } else if (failure.isUnauthorized) {
+        await widget.repository.logout();
+        widget.onLoggedOut();
+      } else if (mounted) {
+        setState(() => _online = !failure.isOffline);
+      }
     }
   }
 
@@ -313,6 +341,7 @@ class ProfileScreenState extends State<ProfileScreen> {
         _showMissing();
       } else {
         setState(() {
+          _online = !failure.isOffline;
           _notice = 'Não foi possível verificar a publicação.';
           _errorNotice = true;
         });
@@ -370,19 +399,40 @@ class ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const BusyView();
+    final topInset = MediaQuery.paddingOf(context).top;
+    if (_loading) {
+      return Column(
+        children: [
+          if (!_online) const NetworkBanner(),
+          const Expanded(child: BusyView()),
+        ],
+      );
+    }
     if (_profile == null && _catalog == null) {
-      return StateContent(
-        title: 'Meu Perfil',
-        description: _notice ?? 'Não foi possível carregar seus dados.',
-        action: 'Tentar novamente',
-        onAction: reload,
+      return Column(
+        children: [
+          if (!_online) const NetworkBanner(),
+          Expanded(
+            child: StateContent(
+              title: 'Meu Perfil',
+              description: _notice ?? 'Não foi possível carregar seus dados.',
+              action: 'Tentar novamente',
+              onAction: reload,
+            ),
+          ),
+        ],
       );
     }
     return Column(
       children: [
+        if (!_online) const NetworkBanner(),
+        if (topInset == 0) const SizedBox(height: AppSpace.spaceSm),
         PillTabs(
           labels: const ['Geral', 'Características'],
+          icons: const [
+            PhosphorIconsRegular.userCircle,
+            PhosphorIconsRegular.listChecks,
+          ],
           index: _tab,
           onChanged: (value) => setState(() => _tab = value),
         ),
@@ -799,6 +849,15 @@ class _ProfilePhotosState extends State<_ProfilePhotos> {
               ),
             ),
           ),
+          if (photo['caption']?.toString().trim().isNotEmpty == true)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.spaceXs),
+              child: Text(
+                photo['caption'].toString(),
+                textAlign: TextAlign.center,
+                style: AppType.styles['text-body-sm'],
+              ),
+            ),
           if (widget.photos.length > 1)
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

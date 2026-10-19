@@ -172,11 +172,13 @@ class SectionTitle extends StatelessWidget {
 class PillTabs extends StatelessWidget {
   const PillTabs({
     required this.labels,
+    required this.icons,
     required this.index,
     required this.onChanged,
     super.key,
   });
   final List<String> labels;
+  final List<IconData> icons;
   final int index;
   final ValueChanged<int> onChanged;
   @override
@@ -187,36 +189,58 @@ class PillTabs extends StatelessWidget {
       child: Row(
         children: List.generate(
           labels.length,
-          (i) => InkWell(
-            onTap: () => onChanged(i),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.spaceMd,
-                vertical: AppSpace.spaceSm,
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    labels[i],
-                    style: AppType
-                        .styles[index == i
-                            ? 'text-caption-strong'
-                            : 'text-caption']
-                        ?.copyWith(
-                          color: index == i
-                              ? AppColors.colorBrandDefault
-                              : AppColors.colorContentMuted,
-                        ),
+          (i) => Semantics(
+            label: labels[i],
+            button: true,
+            selected: index == i,
+            child: InkWell(
+              onTap: () => onChanged(i),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.spaceMd,
+                    vertical: AppSpace.space2Xs,
                   ),
-                  const SizedBox(height: AppSpace.space2Xs),
-                  Container(
-                    height: AppBorder.borderEmphasis,
-                    width: AppSize.sizeTargetMin / 2,
-                    color: index == i
-                        ? AppColors.colorBrandDefault
-                        : AppColors.colorSurfaceRaised.withValues(alpha: 0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          PhosphorIcon(
+                            icons[i],
+                            size: AppSize.sizeIconSm,
+                            color: index == i
+                                ? AppColors.colorBrandDefault
+                                : AppColors.colorContentMuted,
+                          ),
+                          const SizedBox(width: AppSpace.space2Xs),
+                          Text(
+                            labels[i],
+                            style: AppType
+                                .styles[index == i
+                                    ? 'text-caption-strong'
+                                    : 'text-caption']
+                                ?.copyWith(
+                                  color: index == i
+                                      ? AppColors.colorBrandDefault
+                                      : AppColors.colorContentMuted,
+                                ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpace.space2Xs),
+                      Container(
+                        height: AppBorder.borderEmphasis,
+                        width: AppSize.sizeTargetMin / 2,
+                        color: index == i
+                            ? AppColors.colorBrandDefault
+                            : AppColors.colorSurfaceRaised.withValues(alpha: 0),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),

@@ -14,11 +14,15 @@ class FindScreen extends StatefulWidget {
     required this.repository,
     required this.onUpdateRequired,
     required this.onLoggedOut,
+    required this.onGoConnections,
+    required this.onGoOutsideScope,
     super.key,
   });
   final ResimilarRepository repository;
   final VoidCallback onUpdateRequired;
   final VoidCallback onLoggedOut;
+  final VoidCallback onGoConnections;
+  final VoidCallback onGoOutsideScope;
   @override
   State<FindScreen> createState() => FindScreenState();
 }
@@ -117,6 +121,11 @@ class FindScreenState extends State<FindScreen> {
     } else if (failure.isUnauthorized) {
       await widget.repository.logout();
       widget.onLoggedOut();
+    } else if (failure.isOffline && mounted) {
+      setState(() {
+        _online = false;
+        _error = _message(failure);
+      });
     } else if (mounted) {
       setState(() => _error = _message(failure));
     }
@@ -213,17 +222,28 @@ class FindScreenState extends State<FindScreen> {
       _error = null;
     });
     try {
-      await widget.repository.api.post(
-        '/suggestion/${pending['pair_id']}/reasons',
-        bearer: widget.repository.token,
-        body: {
-          'reasons': _reasons.toList(),
-          'comment': _comment.text.trim().isEmpty ? null : _comment.text.trim(),
-        },
-      );
+      final result =
+          await widget.repository.api.post(
+                '/suggestion/${pending['pair_id']}/reasons',
+                bearer: widget.repository.token,
+                body: {
+                  'reasons': _reasons.toList(),
+                  'comment': _comment.text.trim().isEmpty
+                      ? null
+                      : _comment.text.trim(),
+                },
+              )
+              as Map<String, dynamic>;
       _suggestion = null;
       _reasons.clear();
-      await reload();
+      await widget.repository.local.clearSuggestion();
+      if (mounted) {
+        setState(() {
+          _accountState = AccountState.fromJson(result);
+          _online = true;
+          _error = null;
+        });
+      }
     } on ApiFailure catch (failure) {
       await _handleActionFailure(failure);
     } finally {
@@ -253,13 +273,22 @@ class FindScreenState extends State<FindScreen> {
     );
     if (confirm != true) return;
     try {
-      await widget.repository.api.post(
-        '/suggestion/${_suggestion!['pair_id']}/block',
-        bearer: widget.repository.token,
-        body: const {},
-      );
+      final result =
+          await widget.repository.api.post(
+                '/suggestion/${_suggestion!['pair_id']}/block',
+                bearer: widget.repository.token,
+                body: const {},
+              )
+              as Map<String, dynamic>;
       _suggestion = null;
-      await reload();
+      await widget.repository.local.clearSuggestion();
+      if (mounted) {
+        setState(() {
+          _accountState = AccountState.fromJson(result);
+          _online = true;
+          _error = null;
+        });
+      }
     } on ApiFailure catch (failure) {
       await _handleActionFailure(failure);
     }
@@ -267,15 +296,29 @@ class FindScreenState extends State<FindScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const BusyView();
+    if (_loading) {
+      return Column(
+        children: [
+          if (!_online) const NetworkBanner(),
+          const Expanded(child: BusyView()),
+        ],
+      );
+    }
     if (_accountState == null) {
-      return StateContent(
-        title: _online ? 'Encontrar' : 'Sem conexão',
-        description:
-            _error ??
-            'Não há um perfil guardado para mostrar enquanto o servidor está indisponível.',
-        action: 'Tentar novamente',
-        onAction: reload,
+      return Column(
+        children: [
+          if (!_online) const NetworkBanner(),
+          Expanded(
+            child: StateContent(
+              title: _online ? 'Encontrar' : 'Sem conexão',
+              description:
+                  _error ??
+                  'Não há um perfil guardado para mostrar enquanto o servidor está indisponível.',
+              action: 'Tentar novamente',
+              onAction: reload,
+            ),
+          ),
+        ],
       );
     }
     final destination = findDestination(
@@ -283,14 +326,19 @@ class FindScreenState extends State<FindScreen> {
       online: _online,
       hasCachedSuggestion: _suggestion != null,
     );
-    if (destination == FindDestination.suggestion && _suggestion != null) {
-      return _suggestionView();
-    }
-    if (destination == FindDestination.step2 ||
-        destination == FindDestination.reasons) {
-      return _pendingView(destination);
-    }
-    return _stateView(destination);
+    final content =
+        destination == FindDestination.suggestion && _suggestion != null
+        ? _suggestionView()
+        : destination == FindDestination.step2 ||
+              destination == FindDestination.reasons
+        ? _pendingView(destination)
+        : _stateView(destination);
+    return Column(
+      children: [
+        if (!_online) const NetworkBanner(),
+        Expanded(child: content),
+      ],
+    );
   }
 
   Widget _suggestionView() {
@@ -302,9 +350,14 @@ class FindScreenState extends State<FindScreen> {
     ];
     return Column(
       children: [
-        if (!_online) const NetworkBanner(),
         PillTabs(
           labels: labels,
+          icons: const [
+            PhosphorIconsRegular.user,
+            PhosphorIconsRegular.chartBar,
+            PhosphorIconsRegular.listChecks,
+            PhosphorIconsRegular.flag,
+          ],
           index: _tab,
           onChanged: (index) => setState(() => _tab = index),
         ),
@@ -426,14 +479,7 @@ class FindScreenState extends State<FindScreen> {
                   children: [
                     const Text('Ampliamos o raio para encontrar mais pessoas.'),
                     TextButton(
-                      onPressed: () =>
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Esta área não faz parte do desafio.',
-                              ),
-                            ),
-                          ),
+                      onPressed: widget.onGoOutsideScope,
                       child: const Text('Saiba mais'),
                     ),
                   ],
@@ -623,13 +669,24 @@ class FindScreenState extends State<FindScreen> {
                             },
                           );
                           if (_blockAlso) {
-                            await widget.repository.api.post(
-                              '/suggestion/${_suggestion!['pair_id']}/block',
-                              bearer: widget.repository.token,
-                            );
+                            final result =
+                                await widget.repository.api.post(
+                                      '/suggestion/${_suggestion!['pair_id']}/block',
+                                      bearer: widget.repository.token,
+                                      body: const {},
+                                    )
+                                    as Map<String, dynamic>;
                             _suggestion = null;
-                            await reload();
+                            await widget.repository.local.clearSuggestion();
+                            if (mounted) {
+                              setState(() {
+                                _accountState = AccountState.fromJson(result);
+                                _online = true;
+                                _error = null;
+                              });
+                            }
                           } else if (mounted) {
+                            setState(() => _online = true);
                             messenger.showSnackBar(
                               const SnackBar(
                                 content: Text('Denúncia enviada.'),
@@ -643,7 +700,10 @@ class FindScreenState extends State<FindScreen> {
                             await widget.repository.logout();
                             widget.onLoggedOut();
                           } else if (mounted) {
-                            setState(() => _error = _message(failure));
+                            setState(() {
+                              _online = !failure.isOffline;
+                              _error = _message(failure);
+                            });
                           }
                         } finally {
                           if (mounted) setState(() => _saving = false);
@@ -819,9 +879,7 @@ class FindScreenState extends State<FindScreen> {
         description:
             'Enquanto você tiver uma conexão ativa, uma nova sugestão fica pausada.',
         action: 'Ver conexões',
-        onAction: () => ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Esta área não faz parte do desafio.')),
-        ),
+        onAction: widget.onGoConnections,
       ),
       FindDestination.offline => StateContent(
         title: 'Sem internet',

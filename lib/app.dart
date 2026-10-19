@@ -143,6 +143,15 @@ class _ResimilarAppState extends State<ResimilarApp>
       locale: const Locale('pt', 'BR'),
       supportedLocales: const [Locale('pt', 'BR')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: media.textScaler.clamp(maxScaleFactor: _textScaleLimit),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       theme: theme,
       home: _authenticated == null
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
@@ -152,7 +161,6 @@ class _ResimilarAppState extends State<ResimilarApp>
           ? HomeScreen(
               repository: repository,
               onLoggedOut: () => setState(() => _authenticated = false),
-              textScaleLimit: _textScaleLimit,
             )
           : AuthScreen(
               repository: repository,

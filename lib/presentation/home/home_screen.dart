@@ -13,12 +13,10 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     required this.repository,
     required this.onLoggedOut,
-    required this.textScaleLimit,
     super.key,
   });
   final ResimilarRepository repository;
   final VoidCallback onLoggedOut;
-  final double textScaleLimit;
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -92,85 +90,104 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     if (_updateRequired) return const UpdateScreen();
-    final media = MediaQuery.of(context);
-    return MediaQuery(
-      data: media.copyWith(
-        textScaler: media.textScaler.clamp(
-          maxScaleFactor: widget.textScaleLimit,
-        ),
-      ),
-      child: Scaffold(
-        body: SafeArea(
-          child: IndexedStack(
-            index: _selected,
-            children: [
-              FindScreen(
-                key: _findKey,
-                repository: widget.repository,
-                onUpdateRequired: _requireUpdate,
-                onLoggedOut: widget.onLoggedOut,
-              ),
-              _outOfScope('Cartas'),
-              _outOfScope('Conexões'),
-              _outOfScope('Conversas'),
-              ProfileScreen(
-                key: _profileKey,
-                repository: widget.repository,
-                onLoggedOut: widget.onLoggedOut,
-                onUpdateRequired: _requireUpdate,
-                onGoFind: () {
-                  setState(() => _selected = 0);
-                  _findKey.currentState?.reload();
-                },
-              ),
-              _outOfScope('Interesses'),
-              _outOfScope('Mais'),
-            ],
+    final textScale = MediaQuery.textScalerOf(context).scale(12) / 12;
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: IndexedStack(
+              index: _selected,
+              children: [
+                FindScreen(
+                  key: _findKey,
+                  repository: widget.repository,
+                  onUpdateRequired: _requireUpdate,
+                  onLoggedOut: widget.onLoggedOut,
+                  onGoConnections: () => setState(() => _selected = 2),
+                  onGoOutsideScope: () => setState(() => _selected = 6),
+                ),
+                _outOfScope('Cartas'),
+                _outOfScope('Conexões'),
+                _outOfScope('Conversas'),
+                ProfileScreen(
+                  key: _profileKey,
+                  repository: widget.repository,
+                  onLoggedOut: widget.onLoggedOut,
+                  onUpdateRequired: _requireUpdate,
+                  onGoFind: () {
+                    setState(() => _selected = 0);
+                    _findKey.currentState?.reload();
+                  },
+                ),
+                _outOfScope('Interesses'),
+                _outOfScope('Mais'),
+              ],
+            ),
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          top: false,
-          child: Material(
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: SizedBox(
+          key: const ValueKey('main-bottom-navigation'),
+          height: 72 * textScale,
+          child: ColoredBox(
             color: AppColors.colorSurfaceRaised,
-            child: Row(
-              children: List.generate(_tabs.length, (index) {
-                final selected = _selected == index;
-                return Expanded(
-                  child: InkWell(
-                    onTap: () {
-                      setState(() => _selected = index);
-                      if (index == 0) _findKey.currentState?.reload();
-                      if (index == 4) _profileKey.currentState?.reload();
-                    },
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 58),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          PhosphorIcon(
-                            _tabs[index].icon,
-                            size: AppSize.sizeIconMd,
-                            color: selected
-                                ? AppColors.colorBrandDefault
-                                : AppColors.colorContentMuted,
-                          ),
-                          const SizedBox(height: AppSpace.space2Xs),
-                          Text(
-                            _tabs[index].label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppType.styles['text-caption']?.copyWith(
-                              color: selected
-                                  ? AppColors.colorBrandDefault
-                                  : AppColors.colorContentMuted,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Row(
+                  children: List.generate(_tabs.length, (index) {
+                    final selected = _selected == index;
+                    return Expanded(
+                      child: Semantics(
+                        label: _tabs[index].label,
+                        button: true,
+                        selected: selected,
+                        child: InkWell(
+                          onTap: () {
+                            setState(() => _selected = index);
+                            if (index == 0) _findKey.currentState?.reload();
+                            if (index == 4) _profileKey.currentState?.reload();
+                          },
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 58),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                PhosphorIcon(
+                                  _tabs[index].icon,
+                                  size: AppSize.sizeIconMd,
+                                  color: selected
+                                      ? AppColors.colorBrandDefault
+                                      : AppColors.colorContentMuted,
+                                ),
+                                if (selected) ...[
+                                  const SizedBox(height: AppSpace.space2Xs),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      _tabs[index].label,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      textAlign: TextAlign.center,
+                                      style: AppType.styles['text-caption']
+                                          ?.copyWith(
+                                            color: AppColors.colorBrandDefault,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              }),
+                    );
+                  }),
+                ),
+              ),
             ),
           ),
         ),

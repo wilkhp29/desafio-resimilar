@@ -3,6 +3,46 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:resimilar_challenge/presentation/shared/widgets.dart';
 
 void main() {
+  testWidgets('moves the top-tab selection marker between items', (
+    tester,
+  ) async {
+    var index = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatefulBuilder(
+          builder: (context, setState) => Scaffold(
+            body: PillTabs(
+              labels: const ['Geral', 'Indicadores'],
+              icons: const [Icons.person, Icons.bar_chart],
+              index: index,
+              onChanged: (value) => setState(() => index = value),
+            ),
+          ),
+        ),
+      ),
+    );
+    final marker = find.byKey(const ValueKey('top-tab-selection'));
+    final start = tester.getCenter(marker);
+    final target = tester.getCenter(find.bySemanticsLabel('Indicadores')).dx;
+    await tester.tap(find.bySemanticsLabel('Indicadores'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 110));
+    final middle = tester.getCenter(marker);
+    expect(middle.dx, greaterThan(start.dx));
+    expect(middle.dx, lessThan(target));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(marker).dx, closeTo(target, 1));
+    expect(
+      tester
+          .getSemantics(find.bySemanticsLabel('Indicadores').first)
+          .flagsCollection
+          .isSelected,
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('switches tabs while retaining every tab subtree', (
     tester,
   ) async {

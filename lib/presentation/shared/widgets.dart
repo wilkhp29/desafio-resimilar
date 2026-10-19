@@ -222,7 +222,7 @@ class PillTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final animationDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : const Duration(milliseconds: 220);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -231,49 +231,51 @@ class PillTabs extends StatelessWidget {
             final contentWidth = constraints.maxWidth < labels.length * 56.0
                 ? labels.length * 56.0
                 : constraints.maxWidth;
+            final tabWidth = contentWidth / labels.length;
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
                 width: contentWidth,
                 child: Column(
                   children: [
-                    Row(
-                      children: List.generate(
-                        labels.length,
-                        (i) => Expanded(
-                          child: Semantics(
-                            label: accessibilityLabels?[i] ?? labels[i],
-                            button: true,
-                            selected: index == i,
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: () => onChanged(i),
-                              child: SizedBox(
-                                height: 60,
-                                child: Center(
-                                  child: AnimatedContainer(
-                                    duration: animationDuration,
-                                    curve: Curves.easeOutCubic,
-                                    width: index == i ? 48 : 40,
-                                    height: index == i ? 48 : 40,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.colorSurfaceRaised,
-                                      shape: BoxShape.circle,
-                                      border: index == i
-                                          ? Border.all(
+                    SizedBox(
+                      height: 60,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Row(
+                            children: List.generate(
+                              labels.length,
+                              (i) => Expanded(
+                                child: Semantics(
+                                  label: accessibilityLabels?[i] ?? labels[i],
+                                  button: true,
+                                  selected: index == i,
+                                  child: InkWell(
+                                    customBorder: const CircleBorder(),
+                                    onTap: () => onChanged(i),
+                                    child: SizedBox(
+                                      height: 60,
+                                      child: Center(
+                                        child: ExcludeSemantics(
+                                          child: Container(
+                                            width: 40,
+                                            height: 40,
+                                            decoration: const BoxDecoration(
                                               color:
-                                                  AppColors.colorBrandDefault,
-                                              width: AppBorder.borderEmphasis,
-                                            )
-                                          : null,
-                                    ),
-                                    child: Center(
-                                      child: PhosphorIcon(
-                                        icons[i],
-                                        size: AppSize.sizeIconSm,
-                                        color: index == i
-                                            ? AppColors.colorBrandDefault
-                                            : AppColors.colorContentDefault,
+                                                  AppColors.colorSurfaceRaised,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Center(
+                                              child: PhosphorIcon(
+                                                icons[i],
+                                                size: AppSize.sizeIconSm,
+                                                color: AppColors
+                                                    .colorContentDefault,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -281,46 +283,70 @@ class PillTabs extends StatelessWidget {
                               ),
                             ),
                           ),
-                        ),
+                          AnimatedPositionedDirectional(
+                            key: const ValueKey('top-tab-selection-motion'),
+                            start: tabWidth * index + (tabWidth - 48) / 2,
+                            top: 12,
+                            width: 48,
+                            height: 48,
+                            duration: animationDuration,
+                            curve: Curves.easeOutCubic,
+                            child: IgnorePointer(
+                              child: Container(
+                                key: const ValueKey('top-tab-selection'),
+                                decoration: BoxDecoration(
+                                  color: AppColors.colorSurfaceRaised,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.colorBrandDefault,
+                                    width: AppBorder.borderEmphasis,
+                                  ),
+                                ),
+                                child: Center(
+                                  child: PhosphorIcon(
+                                    icons[index],
+                                    size: AppSize.sizeIconSm,
+                                    color: AppColors.colorBrandDefault,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     ColoredBox(
                       color: AppColors.colorSurfaceRaised,
-                      child: Row(
-                        children: List.generate(
-                          labels.length,
-                          (i) => Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpace.space2Xs,
-                                vertical: AppSpace.space2Xs,
-                              ),
-                              child: i == index
-                                  ? SizedBox(
-                                      height: 20,
-                                      child: OverflowBox(
-                                        minWidth: 0,
-                                        maxWidth: contentWidth,
-                                        minHeight: 0,
-                                        maxHeight: 24,
-                                        alignment: Alignment.center,
-                                        child: Text(
-                                          labels[i],
-                                          maxLines: 1,
-                                          softWrap: false,
-                                          textAlign: TextAlign.center,
-                                          style: AppType
-                                              .styles['text-caption-strong']
-                                              ?.copyWith(
-                                                color:
-                                                    AppColors.colorBrandDefault,
-                                              ),
-                                        ),
+                      child: SizedBox(
+                        height: 24,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          clipBehavior: Clip.none,
+                          children: [
+                            AnimatedPositionedDirectional(
+                              start: tabWidth * index,
+                              bottom: 0,
+                              width: tabWidth,
+                              height: 24,
+                              duration: animationDuration,
+                              curve: Curves.easeOutCubic,
+                              child: OverflowBox(
+                                minWidth: 0,
+                                maxWidth: contentWidth,
+                                alignment: Alignment.center,
+                                child: Text(
+                                  labels[index],
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  textAlign: TextAlign.center,
+                                  style: AppType.styles['text-caption-strong']
+                                      ?.copyWith(
+                                        color: AppColors.colorBrandDefault,
                                       ),
-                                    )
-                                  : const SizedBox.shrink(),
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ),

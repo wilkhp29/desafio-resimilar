@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'core/design/app_tokens.g.dart';
+import 'core/design/app_theme.dart';
 import 'core/network/api_client.dart';
 import 'core/session/session_store.dart';
 import 'data/local/local_database.dart';
@@ -87,101 +87,7 @@ class _ResimilarAppState extends State<ResimilarApp>
 
   @override
   Widget build(BuildContext context) {
-    final theme = ThemeData(
-      useMaterial3: true,
-      // The kit places the gray app chassis on a white page. Keeping the
-      // scaffold white preserves the visible rounded frame around each area.
-      scaffoldBackgroundColor: AppColors.colorSurfaceRaised,
-      colorScheme: const ColorScheme.light(
-        primary: AppColors.colorBrandDefault,
-        onPrimary: AppColors.colorContentOnBrand,
-        secondary: AppColors.colorContentDefault,
-        surface: AppColors.colorSurfaceRaised,
-        onSurface: AppColors.colorContentDefault,
-        error: AppColors.colorErrorDefault,
-        onError: AppColors.colorContentInverse,
-      ),
-      textTheme: TextTheme(
-        headlineLarge: AppType.styles['text-title-lg'],
-        headlineMedium: AppType.styles['text-title-md'],
-        titleLarge: AppType.styles['text-title-md'],
-        titleMedium: AppType.styles['text-title-sm'],
-        bodyLarge: AppType.styles['text-body'],
-        bodyMedium: AppType.styles['text-body-sm'],
-        bodySmall: AppType.styles['text-caption'],
-        labelLarge: AppType.styles['text-body-strong'],
-        labelMedium: AppType.styles['text-label'],
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.radiusControl),
-            ),
-          ),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.radiusControl),
-            ),
-          ),
-        ),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.radiusControl),
-            ),
-          ),
-        ),
-      ),
-      cardTheme: CardThemeData(
-        color: AppColors.colorSurfaceRaised,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          side: const BorderSide(color: AppColors.colorBorderSubtle),
-          borderRadius: BorderRadius.circular(AppRadius.radiusCard),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.spaceMd,
-          vertical: AppSpace.spaceSm,
-        ),
-        filled: true,
-        fillColor: AppColors.colorSurfaceField,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radiusControl),
-          borderSide: const BorderSide(
-            color: AppColors.colorBorderField,
-            width: AppBorder.borderHairline,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radiusControl),
-          borderSide: const BorderSide(
-            color: AppColors.colorBorderField,
-            width: AppBorder.borderHairline,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radiusControl),
-          borderSide: BorderSide(
-            color: AppColors.colorBorderStrong,
-            width: AppBorder.borderEmphasis,
-          ),
-        ),
-      ),
-    );
+    final theme = AppTheme.light;
     return MaterialApp(
       title: 'Resimilar',
       locale: const Locale('pt', 'BR'),

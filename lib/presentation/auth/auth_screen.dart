@@ -269,10 +269,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     const SizedBox(height: AppSpace.space2Xl),
                     if (!_codeSent) ...[
-                      Text(
-                        'Telefone',
-                        style: AppType.styles['text-body-strong'],
-                      ),
+                      Text('Telefone', style: AppType.styles['text-label']),
                       const SizedBox(height: AppSpace.spaceXs),
                       Row(
                         children: [
@@ -311,7 +308,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       const SizedBox(height: AppSpace.spaceLg),
                       Text(
                         'Data de nascimento',
-                        style: AppType.styles['text-body-strong'],
+                        style: AppType.styles['text-label'],
                       ),
                       const SizedBox(height: AppSpace.spaceXs),
                       TextField(
@@ -352,10 +349,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     ],
                     const SizedBox(height: AppSpace.spaceLg),
                     FilledButton(
-                      onPressed:
-                          _busy ||
-                              (!_codeSent && _resendSeconds > 0) ||
-                              (_codeSent && _code.text.length != _codeLength)
+                      onPressed: _busy || (!_codeSent && _resendSeconds > 0)
                           ? null
                           : (_codeSent ? _verify : _requestCode),
                       child: _busy

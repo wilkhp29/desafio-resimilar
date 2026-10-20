@@ -409,6 +409,15 @@ class FindScreenState extends State<FindScreen> {
                           children: [
                             Expanded(
                               child: OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor:
+                                      AppColors.colorContentDefault,
+                                  side: const BorderSide(
+                                    color: AppColors.colorContentDefault,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  textStyle: AppType.styles['text-body-strong'],
+                                ),
                                 onPressed: _saving
                                     ? null
                                     : () => _decision('pass'),
@@ -418,6 +427,10 @@ class FindScreenState extends State<FindScreen> {
                             const SizedBox(width: AppSpace.spaceSm),
                             Expanded(
                               child: FilledButton(
+                                style: FilledButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  textStyle: AppType.styles['text-body-strong'],
+                                ),
                                 onPressed: _saving
                                     ? null
                                     : () => _decision('meet'),
@@ -453,7 +466,7 @@ class FindScreenState extends State<FindScreen> {
               Expanded(
                 child: Text(
                   '${person['name'] ?? ''}, ${person['age'] ?? ''}',
-                  style: AppType.styles['text-title-lg'],
+                  style: AppType.styles['text-title-md'],
                 ),
               ),
               if (_suggestion!['has_evaluated_you'] == true)
@@ -485,7 +498,13 @@ class FindScreenState extends State<FindScreen> {
           ),
         ),
         if (photos.isNotEmpty)
-          PhotoCarousel(photos: photos, repository: widget.repository),
+          PhotoCarousel(photos: photos, repository: widget.repository)
+        else
+          LayoutBuilder(
+            builder: (context, constraints) => PhotoPlaceholder(
+              aspectRatio: constraints.maxWidth > 520 ? 1.05 : 0.82,
+            ),
+          ),
         Container(
           margin: const EdgeInsets.only(bottom: AppSpace.spaceMd),
           padding: const EdgeInsets.symmetric(
@@ -689,7 +708,7 @@ class FindScreenState extends State<FindScreen> {
       children: [
         Text(
           'Características e preferências',
-          style: AppType.styles['text-title-lg'],
+          style: AppType.styles['text-title-md'],
         ),
         const SizedBox(height: AppSpace.spaceXs),
         Text(
@@ -758,8 +777,6 @@ class FindScreenState extends State<FindScreen> {
                         ),
                     ],
                   ),
-                  if (item['diverges'] == true)
-                    const InlineNotice(message: 'Fora do que você aceita'),
                   const SizedBox(height: AppSpace.spaceSm),
                   _comparisonRow(
                     person['name']?.toString() ?? 'Essa pessoa',
@@ -770,6 +787,14 @@ class FindScreenState extends State<FindScreen> {
                     'Você aceita',
                     item['you_accept']?['display']?.toString() ?? '—',
                   ),
+                  if (item['diverges'] == true) ...[
+                    const SizedBox(height: AppSpace.spaceSm),
+                    const InlineNotice(
+                      message: 'Fora do que você aceita',
+                      warning: true,
+                      strong: true,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -789,7 +814,7 @@ class FindScreenState extends State<FindScreen> {
     children: [
       SizedBox(
         width: 104,
-        child: Text(label, style: AppType.styles['text-body-strong']),
+        child: Text(label, style: AppType.styles['text-label']),
       ),
       Expanded(child: Text(value, style: AppType.styles['text-body'])),
     ],
@@ -802,146 +827,146 @@ class FindScreenState extends State<FindScreen> {
     return ListView(
       padding: const EdgeInsets.all(AppSpace.spaceMd),
       children: [
-        SurfaceCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Denunciar ou bloquear',
-                style: AppType.styles['text-title-lg'],
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Denunciar ou bloquear',
+              style: AppType.styles['text-title-lg'],
+            ),
+            const SizedBox(height: AppSpace.spaceXs),
+            Text(
+              'Sua denúncia vai para nossa moderação. Ninguém fica sabendo quem denunciou.',
+              style: AppType.styles['text-body']?.copyWith(
+                color: AppColors.colorContentMuted,
               ),
-              const SizedBox(height: AppSpace.spaceXs),
-              Text(
-                'Sua denúncia vai para nossa moderação. Ninguém fica sabendo quem denunciou.',
-                style: AppType.styles['text-body-sm']?.copyWith(
-                  color: AppColors.colorContentMuted,
+            ),
+            const SizedBox(height: AppSpace.spaceMd),
+            Text('Motivo', style: AppType.styles['text-label']),
+            RadioGroup<String>(
+              groupValue: _reportReason,
+              onChanged: (value) => setState(() => _reportReason = value),
+              child: Column(
+                children: reasons
+                    .map(
+                      (reason) => RadioListTile<String>(
+                        value: reason['code'].toString(),
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(reason['label'].toString()),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+            const SizedBox(height: AppSpace.spaceMd),
+            Text('Conte o que aconteceu', style: AppType.styles['text-label']),
+            const SizedBox(height: AppSpace.spaceXs),
+            TextField(
+              controller: _reportComment,
+              maxLength:
+                  (_config['report']?['text_max_length'] as num?)?.toInt() ??
+                  500,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                hintText: 'Escreva aqui sua denúncia…',
+              ),
+            ),
+            const SizedBox(height: AppSpace.spaceSm),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.colorSurfaceDefault,
+                borderRadius: BorderRadius.circular(AppRadius.radiusControl),
+              ),
+              child: CheckboxListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.spaceSm,
                 ),
+                title: const Text('Bloquear também esta pessoa'),
+                value: _blockAlso,
+                controlAffinity: ListTileControlAffinity.leading,
+                checkboxShape: const CircleBorder(),
+                activeColor: AppColors.colorContentDefault,
+                checkColor: AppColors.colorContentInverse,
+                onChanged: (value) =>
+                    setState(() => _blockAlso = value ?? false),
               ),
-              const SizedBox(height: AppSpace.spaceMd),
-              Text('Motivo', style: AppType.styles['text-body-strong']),
-              RadioGroup<String>(
-                groupValue: _reportReason,
-                onChanged: (value) => setState(() => _reportReason = value),
-                child: Column(
-                  children: reasons
-                      .map(
-                        (reason) => RadioListTile<String>(
-                          value: reason['code'].toString(),
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(reason['label'].toString()),
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
-              const SizedBox(height: AppSpace.spaceMd),
-              Text(
-                'Conte o que aconteceu',
-                style: AppType.styles['text-body-strong'],
-              ),
-              const SizedBox(height: AppSpace.spaceXs),
-              TextField(
-                controller: _reportComment,
-                maxLength:
-                    (_config['report']?['text_max_length'] as num?)?.toInt() ??
-                    500,
-                maxLines: 4,
-                decoration: const InputDecoration(
-                  hintText: 'Escreva aqui sua denúncia…',
-                ),
-              ),
-              const SizedBox(height: AppSpace.spaceSm),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.colorSurfaceDefault,
-                  borderRadius: BorderRadius.circular(AppRadius.radiusControl),
-                ),
-                child: SwitchListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSpace.spaceSm,
+            ),
+            const SizedBox(height: AppSpace.spaceMd),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.colorErrorDefault,
+                  side: const BorderSide(
+                    color: AppColors.colorErrorDefault,
+                    width: AppBorder.borderHairline,
                   ),
-                  title: const Text('Bloquear também esta pessoa'),
-                  value: _blockAlso,
-                  onChanged: (value) => setState(() => _blockAlso = value),
+                  minimumSize: const Size(double.infinity, 48),
                 ),
-              ),
-              const SizedBox(height: AppSpace.spaceMd),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.colorErrorDefault,
-                    side: const BorderSide(
-                      color: AppColors.colorErrorDefault,
-                      width: AppBorder.borderHairline,
-                    ),
-                    minimumSize: const Size(double.infinity, 48),
-                  ),
-                  onPressed: _reportReason == null || _saving
-                      ? null
-                      : () async {
-                          final messenger = ScaffoldMessenger.of(context);
-                          setState(() {
-                            _saving = true;
-                            _error = null;
-                          });
-                          try {
-                            await widget.repository.api.post(
-                              '/suggestion/${_suggestion!['pair_id']}/report',
-                              bearer: widget.repository.token,
-                              body: {
-                                'reason': _reportReason,
-                                'text': _reportComment.text.trim().isEmpty
-                                    ? null
-                                    : _reportComment.text.trim(),
-                              },
-                            );
-                            if (_blockAlso) {
-                              final result =
-                                  await widget.repository.api.post(
-                                        '/suggestion/${_suggestion!['pair_id']}/block',
-                                        bearer: widget.repository.token,
-                                        body: const {},
-                                      )
-                                      as Map<String, dynamic>;
-                              _suggestion = null;
-                              await widget.repository.local.clearSuggestion();
-                              if (mounted) {
-                                setState(() {
-                                  _accountState = AccountState.fromJson(result);
-                                  _online = true;
-                                  _error = null;
-                                });
-                              }
-                            } else if (mounted) {
-                              setState(() => _online = true);
-                              messenger.showSnackBar(
-                                const SnackBar(
-                                  content: Text('Denúncia enviada.'),
-                                ),
-                              );
-                            }
-                          } on ApiFailure catch (failure) {
-                            if (failure.updateRequired) {
-                              widget.onUpdateRequired();
-                            } else if (failure.isUnauthorized) {
-                              await widget.repository.logout();
-                              widget.onLoggedOut();
-                            } else if (mounted) {
+                onPressed: _reportReason == null || _saving
+                    ? null
+                    : () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        setState(() {
+                          _saving = true;
+                          _error = null;
+                        });
+                        try {
+                          await widget.repository.api.post(
+                            '/suggestion/${_suggestion!['pair_id']}/report',
+                            bearer: widget.repository.token,
+                            body: {
+                              'reason': _reportReason,
+                              'text': _reportComment.text.trim().isEmpty
+                                  ? null
+                                  : _reportComment.text.trim(),
+                            },
+                          );
+                          if (_blockAlso) {
+                            final result =
+                                await widget.repository.api.post(
+                                      '/suggestion/${_suggestion!['pair_id']}/block',
+                                      bearer: widget.repository.token,
+                                      body: const {},
+                                    )
+                                    as Map<String, dynamic>;
+                            _suggestion = null;
+                            await widget.repository.local.clearSuggestion();
+                            if (mounted) {
                               setState(() {
-                                _online = !failure.isOffline;
-                                _error = _message(failure);
+                                _accountState = AccountState.fromJson(result);
+                                _online = true;
+                                _error = null;
                               });
                             }
-                          } finally {
-                            if (mounted) setState(() => _saving = false);
+                          } else if (mounted) {
+                            setState(() => _online = true);
+                            messenger.showSnackBar(
+                              const SnackBar(
+                                content: Text('Denúncia enviada.'),
+                              ),
+                            );
                           }
-                        },
-                  child: const Text('Denunciar'),
-                ),
+                        } on ApiFailure catch (failure) {
+                          if (failure.updateRequired) {
+                            widget.onUpdateRequired();
+                          } else if (failure.isUnauthorized) {
+                            await widget.repository.logout();
+                            widget.onLoggedOut();
+                          } else if (mounted) {
+                            setState(() {
+                              _online = !failure.isOffline;
+                              _error = _message(failure);
+                            });
+                          }
+                        } finally {
+                          if (mounted) setState(() => _saving = false);
+                        }
+                      },
+                child: const Text('Denunciar'),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         const Padding(
           padding: EdgeInsets.symmetric(vertical: AppSpace.spaceSm),
@@ -1132,90 +1157,86 @@ class FindScreenState extends State<FindScreen> {
     return ListView(
       padding: const EdgeInsets.all(AppSpace.spaceMd),
       children: [
-        SurfaceCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                decision == 'meet'
-                    ? 'O que mais te atraiu nesta pessoa?'
-                    : 'Por que esta pessoa não era para você?',
-                style: AppType.styles['text-title-lg'],
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              decision == 'meet'
+                  ? 'O que mais te atraiu nesta pessoa?'
+                  : 'Por que esta pessoa não era para você?',
+              style: AppType.styles['text-title-lg'],
+            ),
+            const SizedBox(height: AppSpace.spaceSm),
+            Text(
+              'Pode marcar mais de um.',
+              style: AppType.styles['text-body']?.copyWith(
+                color: AppColors.colorContentMuted,
               ),
-              const SizedBox(height: AppSpace.spaceSm),
-              Text(
-                'Pode marcar mais de um.',
-                style: AppType.styles['text-body']?.copyWith(
+            ),
+            const SizedBox(height: AppSpace.spaceMd),
+            Wrap(
+              spacing: AppSpace.spaceXs,
+              runSpacing: AppSpace.spaceXs,
+              children: available.map((reason) {
+                final code = reason['code'].toString();
+                final selected = _reasons.contains(code);
+                return ChoiceChip(
+                  label: Text(reason['label'].toString()),
+                  selected: selected,
+                  showCheckmark: true,
+                  checkmarkColor: AppColors.colorContentInverse,
+                  selectedColor: AppColors.colorContentDefault,
+                  backgroundColor: AppColors.colorSurfaceRaised,
+                  shape: const StadiumBorder(),
+                  side: BorderSide(
+                    color: selected
+                        ? AppColors.colorContentDefault
+                        : AppColors.colorBorderField,
+                  ),
+                  labelStyle: AppType.styles['text-body-sm']?.copyWith(
+                    color: selected
+                        ? AppColors.colorContentInverse
+                        : AppColors.colorContentDefault,
+                  ),
+                  onSelected: (checked) => setState(
+                    () => checked ? _reasons.add(code) : _reasons.remove(code),
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: AppSpace.spaceLg),
+            Text(
+              'Quer contar melhor? (opcional)',
+              style: AppType.styles['text-body-strong'],
+            ),
+            const SizedBox(height: AppSpace.spaceXs),
+            TextField(
+              controller: _comment,
+              maxLength:
+                  (_config['reasons']?['comment_max_length'] as num?)
+                      ?.toInt() ??
+                  300,
+              maxLines: 3,
+              decoration: const InputDecoration(hintText: 'Escreva com calma…'),
+            ),
+            if (_error != null) InlineNotice(message: _error!, error: true),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+              ),
+              onPressed: _saving ? null : _submitReasons,
+              child: const Text('Enviar'),
+            ),
+            const SizedBox(height: AppSpace.spaceXs),
+            Center(
+              child: Text(
+                'Nada disso é mostrado à outra pessoa.',
+                style: AppType.styles['text-caption']?.copyWith(
                   color: AppColors.colorContentMuted,
                 ),
               ),
-              const SizedBox(height: AppSpace.spaceMd),
-              Wrap(
-                spacing: AppSpace.spaceXs,
-                runSpacing: AppSpace.spaceXs,
-                children: available.map((reason) {
-                  final code = reason['code'].toString();
-                  final selected = _reasons.contains(code);
-                  return ChoiceChip(
-                    label: Text(reason['label'].toString()),
-                    selected: selected,
-                    showCheckmark: true,
-                    checkmarkColor: AppColors.colorContentInverse,
-                    selectedColor: AppColors.colorContentDefault,
-                    backgroundColor: AppColors.colorSurfaceRaised,
-                    side: BorderSide(
-                      color: selected
-                          ? AppColors.colorContentDefault
-                          : AppColors.colorBorderField,
-                    ),
-                    labelStyle: AppType.styles['text-body-sm']?.copyWith(
-                      color: selected
-                          ? AppColors.colorContentInverse
-                          : AppColors.colorContentDefault,
-                    ),
-                    onSelected: (checked) => setState(
-                      () =>
-                          checked ? _reasons.add(code) : _reasons.remove(code),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: AppSpace.spaceLg),
-              Text(
-                'Quer contar melhor? (opcional)',
-                style: AppType.styles['text-body-strong'],
-              ),
-              const SizedBox(height: AppSpace.spaceXs),
-              TextField(
-                controller: _comment,
-                maxLength:
-                    (_config['reasons']?['comment_max_length'] as num?)
-                        ?.toInt() ??
-                    300,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  hintText: 'Escreva com calma…',
-                ),
-              ),
-              if (_error != null) InlineNotice(message: _error!, error: true),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 48),
-                ),
-                onPressed: _saving ? null : _submitReasons,
-                child: const Text('Enviar'),
-              ),
-              const SizedBox(height: AppSpace.spaceXs),
-              Center(
-                child: Text(
-                  'Nada disso é mostrado à outra pessoa.',
-                  style: AppType.styles['text-caption']?.copyWith(
-                    color: AppColors.colorContentMuted,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ],
     );
@@ -1444,16 +1465,7 @@ class _PhotoCarouselState extends State<PhotoCarousel> {
                                     fit: BoxFit.cover,
                                   ),
                                 )
-                              : const ColoredBox(
-                                  color: AppColors.colorSurfaceMedia,
-                                  child: Center(
-                                    child: PhosphorIcon(
-                                      PhosphorIconsRegular.image,
-                                      size: AppSize.sizeTargetMin,
-                                      color: AppColors.colorContentInverse,
-                                    ),
-                                  ),
-                                ),
+                              : const MediaPlaceholder(),
                         );
                       },
                     ),

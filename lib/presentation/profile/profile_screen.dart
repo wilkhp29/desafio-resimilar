@@ -514,7 +514,7 @@ class ProfileScreenState extends State<ProfileScreen> {
               Expanded(
                 child: Text(
                   '${profile['name'] ?? ''}, ${profile['age'] ?? ''}',
-                  style: AppType.styles['text-title-lg'],
+                  style: AppType.styles['text-title-md'],
                 ),
               ),
               if (profile['published'] != true)
@@ -546,7 +546,13 @@ class ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         if (photos.isNotEmpty)
-          _ProfilePhotos(photos: photos, repository: widget.repository),
+          _ProfilePhotos(photos: photos, repository: widget.repository)
+        else
+          LayoutBuilder(
+            builder: (context, constraints) => PhotoPlaceholder(
+              aspectRatio: constraints.maxWidth > 520 ? 1 : 0.9,
+            ),
+          ),
         const SizedBox(height: AppSpace.spaceSm),
         Text('Profissão', style: AppType.styles['text-body-strong']),
         const SizedBox(height: AppSpace.space2Xs),
@@ -763,10 +769,18 @@ class ProfileScreenState extends State<ProfileScreen> {
                     return ChoiceChip(
                       label: Text(option['label'].toString()),
                       selected: selected,
+                      showCheckmark: true,
                       onSelected: (_) => _saveChange(code, {
                         'self': [option['code']],
                       }),
                       selectedColor: AppColors.colorContentDefault,
+                      backgroundColor: AppColors.colorSurfaceRaised,
+                      shape: const StadiumBorder(),
+                      side: BorderSide(
+                        color: selected
+                            ? AppColors.colorContentDefault
+                            : AppColors.colorBorderField,
+                      ),
                       checkmarkColor: AppColors.colorContentInverse,
                       labelStyle: AppType.styles['text-body-sm']?.copyWith(
                         color: selected
@@ -786,6 +800,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                   return FilterChip(
                     label: Text(option['label'].toString()),
                     selected: selected,
+                    showCheckmark: true,
                     onSelected: (value) {
                       final values = [...selfValues];
                       value == true
@@ -794,6 +809,13 @@ class ProfileScreenState extends State<ProfileScreen> {
                       _saveChange(code, {'self': values});
                     },
                     selectedColor: AppColors.colorContentDefault,
+                    backgroundColor: AppColors.colorSurfaceRaised,
+                    shape: const StadiumBorder(),
+                    side: BorderSide(
+                      color: selected
+                          ? AppColors.colorContentDefault
+                          : AppColors.colorBorderField,
+                    ),
                     checkmarkColor: AppColors.colorContentInverse,
                     labelStyle: AppType.styles['text-body-sm']?.copyWith(
                       color: selected
@@ -970,15 +992,7 @@ class _ProfilePhotosState extends State<_ProfilePhotos> {
                   ),
                   builder: (context, snapshot) => snapshot.data != null
                       ? Image.file(snapshot.data!, fit: BoxFit.cover)
-                      : const ColoredBox(
-                          color: AppColors.colorSurfaceMedia,
-                          child: Center(
-                            child: PhosphorIcon(
-                              PhosphorIconsRegular.image,
-                              size: AppSize.sizeTargetMin,
-                            ),
-                          ),
-                        ),
+                      : const MediaPlaceholder(),
                 ),
               ),
             ),

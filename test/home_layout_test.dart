@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:resimilar_challenge/core/design/app_tokens.g.dart';
+import 'package:resimilar_challenge/core/design/app_theme.dart';
 import 'package:resimilar_challenge/core/network/api_client.dart';
 import 'package:resimilar_challenge/core/session/session_store.dart';
 import 'package:resimilar_challenge/data/local/local_database.dart';
@@ -261,8 +261,14 @@ void main() {
     final notch = find.byKey(const ValueKey('bottom-tab-notch-motion'));
     final start = tester.getCenter(marker);
     final notchStart = tester.getCenter(notch);
-    final target = tester.getCenter(find.bySemanticsLabel('Cartas')).dx;
-    await tester.tap(find.bySemanticsLabel('Cartas'));
+    final cartasSemantics = find.byWidgetPredicate(
+      (widget) =>
+          widget is Semantics &&
+          widget.properties.label == 'Cartas' &&
+          widget.properties.button == true,
+    );
+    final target = tester.getCenter(cartasSemantics).dx;
+    await tester.tap(cartasSemantics);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
 
@@ -272,9 +278,7 @@ void main() {
     expect(middle.dx, lessThan(target));
     expect(notchMiddle.dx, closeTo(middle.dx, 0.1));
     expect(notchMiddle.dx, greaterThan(notchStart.dx));
-    final selectedTab = tester.widget<Semantics>(
-      find.bySemanticsLabel('Cartas'),
-    );
+    final selectedTab = tester.widget<Semantics>(cartasSemantics);
     final fade = tester.widget<FadeTransition>(
       find.byKey(const ValueKey('main-content-transition')),
     );
@@ -345,7 +349,7 @@ void main() {
       tester.view.physicalSize = viewport.size;
       await tester.pumpWidget(
         MaterialApp(
-          theme: _visualTestTheme,
+          theme: AppTheme.light,
           home: HomeScreen(
             key: ValueKey<String>(viewport.name),
             repository: _HomeRepository(hasSuggestion: true),
@@ -380,7 +384,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: _visualTestTheme,
+        theme: AppTheme.light,
         home: HomeScreen(
           repository: _HomeRepository(hasSuggestion: true),
           onLoggedOut: () {},
@@ -389,6 +393,33 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
+
+    expect(
+      tester.getSize(find.text('Não é para mim')).height,
+      lessThanOrEqualTo(24),
+    );
+    expect(
+      tester.getSize(find.text('Quero Te Conhecer')).height,
+      lessThanOrEqualTo(24),
+    );
+    final passButton = find.ancestor(
+      of: find.text('Não é para mim'),
+      matching: find.byType(OutlinedButton),
+    );
+    final meetButton = find.ancestor(
+      of: find.text('Quero Te Conhecer'),
+      matching: find.byType(FilledButton),
+    );
+    expect(tester.getSize(passButton).height, greaterThanOrEqualTo(48));
+    expect(tester.getSize(meetButton).height, greaterThanOrEqualTo(48));
+    expect(
+      tester
+          .widget<OutlinedButton>(passButton)
+          .style
+          ?.foregroundColor
+          ?.resolve({}),
+      AppTheme.light.colorScheme.onSurface,
+    );
 
     expect(find.bySemanticsLabel('Denunciar e bloquear'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Indicadores').first);
@@ -411,7 +442,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: _visualTestTheme,
+        theme: AppTheme.light,
         home: HomeScreen(
           repository: _HomeRepository(hasSuggestion: true),
           onLoggedOut: () {},
@@ -422,6 +453,16 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Características').first);
     await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.text('Características e preferências')).height,
+      lessThanOrEqualTo(28),
+    );
+    final acceptanceText = find.text('Fora do que você aceita');
+    final acceptedValue = find.text('Interior ou tanto faz');
+    expect(
+      tester.getTopLeft(acceptanceText).dy,
+      greaterThan(tester.getTopLeft(acceptedValue).dy),
+    );
     await expectLater(
       find.byKey(const ValueKey('main-bottom-navigation')),
       matchesGoldenFile('goldens/find_internal_characteristics_phone.png'),
@@ -454,11 +495,28 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Denunciar e bloquear'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(CheckboxListTile));
+    await tester.tap(find.text('Perfil falso'));
+    await tester.pumpAndSettle();
+    final blockCheckbox = tester.widget<CheckboxListTile>(
+      find.byType(CheckboxListTile),
+    );
+    expect(blockCheckbox.value, isTrue);
+    expect(
+      tester.getSize(find.byType(CheckboxListTile)).height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(
+      find.ancestor(
+        of: find.text('Denunciar ou bloquear'),
+        matching: find.byType(Card),
+      ),
+      findsNothing,
+    );
     await expectLater(
       find.byKey(const ValueKey('main-bottom-navigation')),
       matchesGoldenFile('goldens/find_internal_report_phone.png'),
     );
-    await tester.tap(find.text('Perfil falso'));
     await tester.pumpAndSettle();
     await tester.drag(
       find.text('Conte o que aconteceu'),
@@ -491,7 +549,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: _visualTestTheme,
+        theme: AppTheme.light,
         home: HomeScreen(
           repository: _HomeRepository(hasSuggestion: true),
           onLoggedOut: () {},
@@ -531,7 +589,7 @@ void main() {
       tester.view.physicalSize = viewport.size;
       await tester.pumpWidget(
         MaterialApp(
-          theme: _visualTestTheme,
+          theme: AppTheme.light,
           home: HomeScreen(
             key: ValueKey<String>('find-${viewport.name}'),
             repository: _HomeRepository(hasSuggestion: true),
@@ -544,6 +602,11 @@ void main() {
       for (final tab in tabs) {
         if (tab.name != 'general') {
           await tester.tap(find.bySemanticsLabel(tab.label).first);
+          await tester.pumpAndSettle();
+        }
+        if (tab.name == 'report') {
+          await tester.ensureVisible(find.text('Perfil falso'));
+          await tester.tap(find.text('Perfil falso'));
           await tester.pumpAndSettle();
         }
         await expectLater(
@@ -571,7 +634,7 @@ void main() {
       tester.view.physicalSize = viewport.size;
       await tester.pumpWidget(
         MaterialApp(
-          theme: _visualTestTheme,
+          theme: AppTheme.light,
           home: AuthScreen(
             repository: _HomeRepository(),
             onAuthenticated: () {},
@@ -593,12 +656,19 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
       expect(find.byType(OtpCodeInput), findsOneWidget);
+      await tester.tap(find.byType(TextField).first);
+      await tester.enterText(find.byType(TextField).first, '482');
+      await tester.pump();
+      final confirmButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Confirmar'),
+      );
+      expect(confirmButton.onPressed, isNotNull);
       await expectLater(
         find.byType(Scaffold).first,
         matchesGoldenFile('goldens/auth_code_${viewport.name}.png'),
       );
       await tester.pumpWidget(
-        MaterialApp(theme: _visualTestTheme, home: const UpdateScreen()),
+        MaterialApp(theme: AppTheme.light, home: const UpdateScreen()),
       );
       await tester.pumpAndSettle();
       await expectLater(
@@ -609,51 +679,3 @@ void main() {
     }
   });
 }
-
-final _visualTestTheme = ThemeData(
-  useMaterial3: true,
-  scaffoldBackgroundColor: AppColors.colorSurfaceRaised,
-  fontFamily: AppType.fontFamilySans,
-  colorScheme: const ColorScheme.light(
-    primary: AppColors.colorBrandDefault,
-    onPrimary: AppColors.colorContentOnBrand,
-    secondary: AppColors.colorContentDefault,
-    surface: AppColors.colorSurfaceRaised,
-    onSurface: AppColors.colorContentDefault,
-    error: AppColors.colorErrorDefault,
-    onError: AppColors.colorContentInverse,
-  ),
-  cardTheme: CardThemeData(
-    color: AppColors.colorSurfaceRaised,
-    elevation: 0,
-    margin: EdgeInsets.zero,
-    shape: RoundedRectangleBorder(
-      side: BorderSide(color: AppColors.colorBorderSubtle),
-      borderRadius: BorderRadius.all(Radius.circular(AppRadius.radiusCard)),
-    ),
-  ),
-  filledButtonTheme: FilledButtonThemeData(
-    style: ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(0, 48)),
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(
-            Radius.circular(AppRadius.radiusControl),
-          ),
-        ),
-      ),
-    ),
-  ),
-  outlinedButtonTheme: OutlinedButtonThemeData(
-    style: ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(0, 48)),
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(
-            Radius.circular(AppRadius.radiusControl),
-          ),
-        ),
-      ),
-    ),
-  ),
-);

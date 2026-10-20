@@ -25,18 +25,17 @@ class UpdateScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const SizedBox(
+                  SizedBox(
                     width: 144,
                     height: 56,
                     child: CustomPaint(
-                      painter: _DashedPlaceholderPainter(),
+                      painter: const _DashedPlaceholderPainter(),
                       child: Center(
                         child: Text(
                           'Logotipo\n(vetor oficial pendente)',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: AppType.styles['text-caption']?.copyWith(
                             color: AppColors.colorContentMuted,
-                            fontSize: 10,
                           ),
                         ),
                       ),

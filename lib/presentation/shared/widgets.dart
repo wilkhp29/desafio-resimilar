@@ -4,9 +4,17 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../core/design/app_tokens.g.dart';
 
 class InlineNotice extends StatelessWidget {
-  const InlineNotice({required this.message, this.error = false, super.key});
+  const InlineNotice({
+    required this.message,
+    this.error = false,
+    this.warning = false,
+    this.strong = false,
+    super.key,
+  });
   final String message;
   final bool error;
+  final bool warning;
+  final bool strong;
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(AppSpace.spaceMd),
@@ -20,7 +28,7 @@ class InlineNotice extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         PhosphorIcon(
-          error
+          error || warning
               ? PhosphorIconsRegular.warningCircle
               : PhosphorIconsRegular.info,
           size: AppSize.sizeIconMd,
@@ -32,11 +40,15 @@ class InlineNotice extends StatelessWidget {
         Expanded(
           child: Text(
             message,
-            style: TextStyle(
-              color: error
-                  ? AppColors.colorContentError
-                  : AppColors.colorContentAttention,
-            ),
+            style:
+                (strong
+                        ? AppType.styles['text-body-strong']
+                        : AppType.styles['text-body'])
+                    ?.copyWith(
+                      color: error
+                          ? AppColors.colorContentError
+                          : AppColors.colorContentAttention,
+                    ),
           ),
         ),
       ],
@@ -84,6 +96,39 @@ class AppContentSurface extends StatelessWidget {
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(AppRadius.radiusCard),
     child: ColoredBox(color: AppColors.colorSurfaceRaised, child: child),
+  );
+}
+
+class MediaPlaceholder extends StatelessWidget {
+  const MediaPlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) => const ColoredBox(
+    color: AppColors.colorSurfaceMedia,
+    child: Center(
+      child: PhosphorIcon(
+        PhosphorIconsRegular.image,
+        size: AppSize.sizeIconLg,
+        color: AppColors.colorContentInverse,
+      ),
+    ),
+  );
+}
+
+class PhotoPlaceholder extends StatelessWidget {
+  const PhotoPlaceholder({required this.aspectRatio, super.key});
+  final double aspectRatio;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpace.spaceMd),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.radiusCard),
+      child: AspectRatio(
+        aspectRatio: aspectRatio,
+        child: const MediaPlaceholder(),
+      ),
+    ),
   );
 }
 
@@ -154,37 +199,35 @@ class StateContent extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.spaceLg),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
-        child: SurfaceCard(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (illustration != null) ...[
-                illustration!,
-                const SizedBox(height: AppSpace.spaceMd),
-              ],
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: AppType.styles['text-title-lg'],
-              ),
-              const SizedBox(height: AppSpace.spaceSm),
-              Text(
-                description,
-                textAlign: TextAlign.center,
-                style: AppType.styles['text-body']?.copyWith(
-                  color: AppColors.colorContentMuted,
-                ),
-              ),
-              if (details != null) ...[
-                const SizedBox(height: AppSpace.spaceLg),
-                details!,
-              ],
-              if (action != null) ...[
-                const SizedBox(height: AppSpace.spaceLg),
-                FilledButton(onPressed: onAction, child: Text(action!)),
-              ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (illustration != null) ...[
+              illustration!,
+              const SizedBox(height: AppSpace.spaceMd),
             ],
-          ),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AppType.styles['text-title-lg'],
+            ),
+            const SizedBox(height: AppSpace.spaceSm),
+            Text(
+              description,
+              textAlign: TextAlign.center,
+              style: AppType.styles['text-body']?.copyWith(
+                color: AppColors.colorContentMuted,
+              ),
+            ),
+            if (details != null) ...[
+              const SizedBox(height: AppSpace.spaceLg),
+              details!,
+            ],
+            if (action != null) ...[
+              const SizedBox(height: AppSpace.spaceLg),
+              FilledButton(onPressed: onAction, child: Text(action!)),
+            ],
+          ],
         ),
       ),
     ),
@@ -199,7 +242,7 @@ class SectionTitle extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: AppSpace.spaceSm),
     child: Align(
       alignment: Alignment.centerLeft,
-      child: Text(label, style: AppType.styles['text-title-sm']),
+      child: Text(label, style: AppType.styles['text-label']),
     ),
   );
 }

@@ -481,6 +481,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('captures characteristics at the reference viewport', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(786, 2426);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _visualTestTheme,
+        home: HomeScreen(
+          repository: _HomeRepository(hasSuggestion: true),
+          onLoggedOut: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Características').first);
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byKey(const ValueKey('main-bottom-navigation')),
+      matchesGoldenFile('goldens/find_internal_characteristics_reference.png'),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('captures every Find subtab across responsive sizes', (
     tester,
   ) async {

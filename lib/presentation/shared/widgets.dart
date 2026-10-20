@@ -291,9 +291,17 @@ class PillTabs extends StatelessWidget {
                         end: 0,
                         top: 48,
                         height: 36,
-                        child: ColoredBox(
+                        child: DecoratedBox(
                           key: const ValueKey('top-tab-label-rail'),
-                          color: AppColors.colorSurfaceRaised,
+                          decoration: const BoxDecoration(
+                            color: AppColors.colorSurfaceRaised,
+                            border: Border(
+                              bottom: BorderSide(
+                                color: AppColors.colorBorderField,
+                                width: AppBorder.borderHairline,
+                              ),
+                            ),
+                          ),
                           child: Stack(
                             fit: StackFit.expand,
                             clipBehavior: Clip.none,

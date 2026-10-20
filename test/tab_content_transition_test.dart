@@ -25,6 +25,10 @@ void main() {
     final labelRail = find.byKey(const ValueKey('top-tab-label-rail'));
     final markerRect = tester.getRect(marker);
     final railRect = tester.getRect(labelRail);
+    final rail = tester.widget<DecoratedBox>(labelRail);
+    final border = (rail.decoration as BoxDecoration).border! as Border;
+    expect(border.bottom.width, 1);
+    expect(border.bottom.color, const Color(0xFF6B7389));
     expect(markerRect.bottom - railRect.top, greaterThanOrEqualTo(6));
     final start = tester.getCenter(marker);
     final target = tester.getCenter(find.bySemanticsLabel('Indicadores')).dx;

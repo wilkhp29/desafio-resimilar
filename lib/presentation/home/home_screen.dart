@@ -177,81 +177,106 @@ class _HomeScreenState extends State<HomeScreen>
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
-                child: Row(
-                  children: List.generate(_tabs.length, (index) {
-                    final selected = _selected == index;
-                    final cellWidth =
-                        MediaQuery.sizeOf(context).width.clamp(0.0, 640.0) /
-                        _tabs.length;
-                    final notchWidth = (cellWidth + 12).clamp(0.0, 64.0);
-                    return Expanded(
-                      child: Semantics(
-                        label: _tabs[index].label,
-                        button: true,
-                        selected: selected,
-                        child: InkWell(
-                          onTap: () => _selectTab(index),
-                          child: SizedBox.expand(
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              alignment: Alignment.topCenter,
-                              children: [
-                                Positioned(
-                                  top: 0,
-                                  child: AnimatedContainer(
-                                    duration: tabAnimationDuration,
-                                    curve: Curves.easeOutCubic,
-                                    width: selected ? notchWidth : 0,
-                                    height: 64,
-                                    decoration: BoxDecoration(
-                                      color: selected
-                                          ? AppColors.colorSurfaceRaised
-                                          : Colors.transparent,
-                                      borderRadius: const BorderRadius.vertical(
-                                        bottom: Radius.circular(32),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Center(
-                                  child: AnimatedContainer(
-                                    duration: tabAnimationDuration,
-                                    curve: Curves.easeOutCubic,
-                                    width: selected ? 40 : 30,
-                                    height: selected ? 40 : 30,
-                                    decoration: BoxDecoration(
-                                      color: selected
-                                          ? AppColors.colorSurfaceRaised
-                                          : AppColors.colorSurfaceDefault,
-                                      shape: BoxShape.circle,
-                                      border: selected
-                                          ? Border.all(
-                                              color:
-                                                  AppColors.colorBrandDefault,
-                                              width: AppBorder.borderEmphasis,
-                                            )
-                                          : null,
-                                    ),
-                                    child: Center(
-                                      child: PhosphorIcon(
-                                        _tabs[index].icon,
-                                        size: selected
-                                            ? AppSize.sizeIconMd
-                                            : AppSize.sizeIconSm,
-                                        color: selected
-                                            ? AppColors.colorBrandDefault
-                                            : AppColors.colorContentDefault,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final cellWidth = constraints.maxWidth / _tabs.length;
+                    final barHeight = 76 * textScale;
+                    final notchWidth = cellWidth < 56 ? cellWidth : 56.0;
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        AnimatedPositionedDirectional(
+                          key: const ValueKey('bottom-tab-notch-motion'),
+                          start:
+                              cellWidth * _selected +
+                              (cellWidth - notchWidth) / 2,
+                          top: 0,
+                          width: notchWidth,
+                          height: barHeight,
+                          duration: tabAnimationDuration,
+                          curve: Curves.easeOutCubic,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: AppColors.colorSurfaceRaised,
+                              borderRadius: BorderRadius.vertical(
+                                bottom: Radius.circular(notchWidth / 2),
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                        Row(
+                          children: List.generate(_tabs.length, (index) {
+                            final selected = _selected == index;
+                            return Expanded(
+                              child: Semantics(
+                                label: _tabs[index].label,
+                                button: true,
+                                selected: selected,
+                                child: InkWell(
+                                  onTap: () => _selectTab(index),
+                                  child: SizedBox.expand(
+                                    child: Center(
+                                      child: Container(
+                                        width: 30,
+                                        height: 30,
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.colorSurfaceDefault,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Center(
+                                          child: PhosphorIcon(
+                                            _tabs[index].icon,
+                                            size: AppSize.sizeIconSm,
+                                            color:
+                                                AppColors.colorContentDefault,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                        AnimatedPositionedDirectional(
+                          key: const ValueKey('bottom-tab-selection-motion'),
+                          start: cellWidth * _selected + (cellWidth - 40) / 2,
+                          top: (barHeight - 40) / 2,
+                          width: 40,
+                          height: 40,
+                          duration: tabAnimationDuration,
+                          curve: Curves.easeOutCubic,
+                          child: IgnorePointer(
+                            child: Container(
+                              key: const ValueKey('bottom-tab-selection'),
+                              decoration: BoxDecoration(
+                                color: AppColors.colorSurfaceRaised,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.colorBrandDefault,
+                                  width: AppBorder.borderEmphasis,
+                                ),
+                              ),
+                              child: Center(
+                                child: AnimatedSwitcher(
+                                  duration: tabAnimationDuration,
+                                  switchInCurve: Curves.easeOutCubic,
+                                  switchOutCurve: Curves.easeInCubic,
+                                  child: PhosphorIcon(
+                                    _tabs[_selected].icon,
+                                    key: ValueKey(_selected),
+                                    size: AppSize.sizeIconMd,
+                                    color: AppColors.colorBrandDefault,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     );
-                  }),
+                  },
                 ),
               ),
             ),

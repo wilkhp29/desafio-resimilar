@@ -257,10 +257,21 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
 
+    final marker = find.byKey(const ValueKey('bottom-tab-selection'));
+    final notch = find.byKey(const ValueKey('bottom-tab-notch-motion'));
+    final start = tester.getCenter(marker);
+    final notchStart = tester.getCenter(notch);
+    final target = tester.getCenter(find.bySemanticsLabel('Cartas')).dx;
     await tester.tap(find.bySemanticsLabel('Cartas'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
 
+    final middle = tester.getCenter(marker);
+    final notchMiddle = tester.getCenter(notch);
+    expect(middle.dx, greaterThan(start.dx));
+    expect(middle.dx, lessThan(target));
+    expect(notchMiddle.dx, closeTo(middle.dx, 0.1));
+    expect(notchMiddle.dx, greaterThan(notchStart.dx));
     final selectedTab = tester.widget<Semantics>(
       find.bySemanticsLabel('Cartas'),
     );
@@ -301,16 +312,20 @@ void main() {
     final fade = tester.widget<FadeTransition>(
       find.byKey(const ValueKey('main-content-transition')),
     );
-    final notch = tester.widget<AnimatedContainer>(
-      find
-          .descendant(
-            of: find.byKey(const ValueKey('main-bottom-navigation')),
-            matching: find.byType(AnimatedContainer),
-          )
-          .first,
+    final notch = tester.widget<AnimatedPositionedDirectional>(
+      find.byKey(const ValueKey('bottom-tab-notch-motion')),
+    );
+    final iconTransition = tester.widget<AnimatedSwitcher>(
+      find.descendant(
+        of: find.byKey(const ValueKey('bottom-tab-selection')),
+        matching: find.byType(AnimatedSwitcher),
+      ),
     );
     expect(fade.opacity.value, 1);
     expect(notch.duration, Duration.zero);
+    expect(notch.width, 56);
+    expect(notch.height, 76);
+    expect(iconTransition.duration, Duration.zero);
   });
 
   testWidgets('renders the bottom tab bar across phone tablet and desktop', (

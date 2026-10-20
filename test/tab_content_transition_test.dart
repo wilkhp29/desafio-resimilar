@@ -22,6 +22,10 @@ void main() {
       ),
     );
     final marker = find.byKey(const ValueKey('top-tab-selection'));
+    final labelRail = find.byKey(const ValueKey('top-tab-label-rail'));
+    final markerRect = tester.getRect(marker);
+    final railRect = tester.getRect(labelRail);
+    expect(markerRect.bottom - railRect.top, greaterThanOrEqualTo(6));
     final start = tester.getCenter(marker);
     final target = tester.getCenter(find.bySemanticsLabel('Indicadores')).dx;
     await tester.tap(find.bySemanticsLabel('Indicadores'));
@@ -41,6 +45,36 @@ void main() {
       isTrue,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('respects reduce motion for top-tab feedback', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Scaffold(
+            body: PillTabs(
+              labels: const ['Geral', 'Indicadores'],
+              icons: const [Icons.person, Icons.bar_chart],
+              index: 0,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final motion = tester.widget<AnimatedPositionedDirectional>(
+      find.byKey(const ValueKey('top-tab-selection-motion')),
+    );
+    final iconTransition = tester.widget<AnimatedSwitcher>(
+      find.descendant(
+        of: find.byKey(const ValueKey('top-tab-selection')),
+        matching: find.byType(AnimatedSwitcher),
+      ),
+    );
+    expect(motion.duration, Duration.zero);
+    expect(iconTransition.duration, Duration.zero);
   });
 
   testWidgets('switches tabs while retaining every tab subtree', (

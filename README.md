@@ -69,9 +69,9 @@ flutter analyze
 
 ## Testes e verificações
 
-Os testes cobrem validação de payloads por tipo de endpoint, redução do estado da conta, validação de respostas do perfil e persistência/consolidação da fila com uma chamada de lote. As verificações de entrega foram executadas no container Linux local `resimilar-flutter:3.47.0` (Flutter 3.47.0, Dart 3.13.0): `flutter analyze` passou, os 44 testes passaram, e `flutter build apk --release` gerou o APK de 57.7 MB em `resimilar-teste-santos.apk`. O lockfile foi resolvido pelo SDK 3.47 sem ampliar as faixas declaradas no `pubspec.yaml`.
+Os testes cobrem validação de payloads por tipo de endpoint, redução do estado da conta, validação de respostas do perfil e persistência/consolidação da fila com uma chamada de lote. A validação final foi executada com Flutter 3.47.7 / Dart 3.13.5 no container Linux: 49 testes passaram em cada uma das duas execuções, `flutter analyze` não encontrou issues e `dart format --set-exit-if-changed` não alterou os nove arquivos Dart verificados. O build release gerou o APK de aproximadamente 55 MB, instalado e aberto no emulador Android 13 / API 33.
 
-O host macOS 13.7.1 não executa Flutter 3.47 diretamente; o container Linux foi usado para cumprir a versão exigida. Os resultados e saídas completos estão em `docs/visual-evidence/flutter-3.47-docker-validation.txt` e `docs/visual-evidence/flutter-3.47-docker-apk-build.txt`.
+O host macOS 13.7.1 não executa Flutter 3.47 diretamente; o container Linux foi usado para cumprir a versão exigida. As saídas de validação estão em `docs/visual-evidence/flutter-3.47-docker-validation-current.txt`, o relatório do APK final em `docs/visual-evidence/flutter-3.47.7-release-build-final.txt` e a captura do emulador em `docs/visual-evidence/android-emulator-final-release.png`.
 
 ## Horas gastas
 

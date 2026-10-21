@@ -175,7 +175,7 @@ Try `flutter pub outdated` for more information.
 00:22 +48: /workspace/test/home_layout_test.dart: captures complete authentication and update screens
 00:25 +49: /workspace/test/home_layout_test.dart: (tearDownAll)
 00:25 +49: All tests passed!
-Analyzing workspace...                                          
+Analyzing workspace...
 No issues found! (ran in 26.8s)
 Formatted 9 files (0 changed) in 0.34 seconds.
 Deleting build...                                                   30ms

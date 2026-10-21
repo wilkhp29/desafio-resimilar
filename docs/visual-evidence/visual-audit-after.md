@@ -10,11 +10,11 @@ Escopo: telas do desafio Flutter, incluindo abas superiores, conteúdo de Encont
 - Nenhum arquivo da navegação inferior (`home_screen.dart`) foi alterado nesta rodada.
 - As telas do kit devem permanecer utilizáveis em 375, 768 e 1440 dp, sem overflow, com alvos de toque adequados, semântica de seleção e respeito à redução de movimento.
 
-Resultado: testes automatizados e goldens cobrem os três breakpoints, quatro abas de Encontrar, os três estados pós-decisão e as telas de autenticação/atualização. Capturas reais do simulador iOS e do emulador Android confirmam o menu novo em Encontrar/Geral. A captura Android foi feita em 1080 × 2400 px, densidade 420 dpi (aprox. 411 × 914 dp), com o APK debug 1.0.0 (4005).
+Resultado: testes automatizados e goldens cobrem os três breakpoints, quatro abas de Encontrar, os três estados pós-decisão e as telas de autenticação/atualização. Capturas reais do simulador iOS e do emulador Android são evidências históricas de Encontrar/Geral; elas não validam a alteração atual de Meu Perfil.
 
 ## Evidências
 
-- Flutter 3.47.0 / Dart 3.13.0 em Docker Linux: `flutter test --update-goldens`: PASS; suíte completa: 44 testes PASS, incluindo os quatro destinos Encontrar, os três estados pós-decisão, auth/atualização e breakpoints 375/768/1440 dp.
+- Registro histórico: Flutter 3.47.0 / Dart 3.13.0 em Docker Linux, execução anterior com 44 testes. Para a revalidação atual, consulte `flutter-3.47-docker-validation-current.txt` abaixo; esse arquivo é a fonte da contagem vigente.
 - Os goldens adicionais ficam em `test/goldens/find_step2_*`, `find_meet_reasons_*` e `find_pass_reasons_*`.
 - Flutter 3.47.0 em Docker: `flutter analyze`: PASS (sem issues), `dart format --set-exit-if-changed` nos arquivos alterados: PASS. O lockfile resolveu sete dependências transitivas já permitidas pelas constraints existentes.
 - `flutter build apk --release`: PASS no mesmo container, APK de 57.7 MB. Copiado para `resimilar-teste-santos.apk`. Saída integral de testes/análise e build está em `flutter-3.47-docker-validation.txt` e `flutter-3.47-docker-apk-build.txt`.
@@ -45,7 +45,10 @@ Resultado: testes automatizados e goldens cobrem os três breakpoints, quatro ab
 
 ## Revalidação com ambiente limpo — 2026-10-21
 
-- Antes da revalidação, `flutter clean` removeu `build/`, `.dart_tool/` e arquivos gerados do Flutter. Os testes foram executados no container `resimilar-flutter:3.47.0`, com Flutter 3.47.0, Dart 3.13.0 e engine `59d54a2b2896a6bbf356c94b7fac7b9e235bdacd`, usando um cache Pub recém-criado.
-- `flutter pub get` atualizou sete dependências transitivas no `pubspec.lock`; em seguida, os goldens foram regenerados com `flutter test --update-goldens` e revalidados sem atualização. As duas execuções passaram com 49 testes; `flutter analyze` não encontrou issues e `dart format --set-exit-if-changed lib/presentation/profile/profile_screen.dart` não alterou o arquivo.
-- Meu Perfil agora exibe as oito posições de ícone da barra superior; somente “Geral” e “Características” são destinos ativos. Os goldens de Perfil foram atualizados para 375×812, 768×1024 e 1440×900 dp. A suíte completa também compara as demais telas nesses breakpoints onde aplicável.
-- As comparações são determinísticas dentro do mesmo SDK, engine, lockfile, tema, escala de texto e viewport. Isso não garante pixels idênticos entre SDKs, renderizadores ou dispositivos diferentes.
+- A rodada foi executada a partir do commit/tag stable oficial `3.47.7` (`abaf9c523780a608bd46686fd5e53740a07077f8`), Flutter 3.47.7, Dart 3.13.5 e engine `deb287481e3ce9468f3434937ced4240a70539ca` (engine hash `d8a2d6c768c334d53e16277f837970ffa1e2de81`). O SDK foi conferido com `flutter --version` depois de remover o `flutter.version.json` herdado da imagem-base.
+- O cache Pub da rodada foi criado vazio. A sequência executada foi `flutter clean`, `flutter precache --linux`, `flutter pub get --enforce-lockfile`, `flutter test --update-goldens`, `flutter test --no-pub`, `flutter analyze --no-pub`, `dart format --set-exit-if-changed` nos nove arquivos Dart alterados e `flutter clean` ao final. As duas execuções de teste passaram com 49 testes; análise sem issues; formatter reportou nove arquivos e nenhuma alteração.
+- O primeiro `flutter --version` leu metadados de versão em cache herdados da imagem-base e mostrou 3.47.0, apesar do checkout estar no commit oficial 3.47.7. O arquivo gerado foi removido; a versão foi então recalculada pela tag stable local e confirmou Flutter 3.47.7. O log preserva os dois resultados para deixar essa correção auditável.
+- Meu Perfil exibe oito posições de ícone na barra superior; somente “Geral” e “Características” são destinos ativos. Goldens atuais foram regenerados para 375×812, 768×1024 e 1440×900 dp. Revisei visualmente os 45 PNGs de golden: telas gerais têm cobertura nos três tamanhos; alguns estados internos de Perfil/Encontrar só têm baseline de telefone, sem equivalentes tablet/desktop.
+- `docs/visual-evidence/osv-scan-pubspec-2026-10-21.txt` registra OSV-Scanner no `pubspec.lock`: 78 pacotes encontrados, nenhum problema conhecido retornado. A checagem cobre vulnerabilidades catalogadas no momento da consulta, não garante ausência absoluta.
+- `docs/visual-evidence/flutter-3.47-docker-validation-current.txt` contém as saídas da rodada. `flutter clean` removeu `build/`, `.dart_tool/` e arquivos gerados; a checagem final confirmou essas pastas ausentes. `git diff --check` também passou.
+- As comparações são reproduzíveis com o mesmo SDK, engine, lockfile, tema, escala de texto e viewport. Não é possível garantir pixels idênticos entre SDKs, renderizadores ou dispositivos diferentes.

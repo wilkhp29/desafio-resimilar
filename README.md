@@ -4,7 +4,7 @@ Aplicativo Android do desafio técnico Resimilar. A implementação cobre entrad
 
 ## Requisitos
 
-- Flutter **3.47 stable** (correção mais recente da série), Android SDK e Java compatíveis com a configuração Flutter/Gradle.
+- Flutter **3.47.7 stable**, Android SDK e Java compatíveis com a configuração Flutter/Gradle.
 - Acesso ao servidor de avaliação e uma chave pessoal válida. Nunca grave a chave no código, no Git, em capturas de tela ou em logs.
 
 ## Executar
@@ -15,14 +15,14 @@ Configure a chave pessoal uma única vez no arquivo local `.env` (já ignorado p
 printf 'CANDIDATE_KEY=%s\n' 'sua-chave-pessoal' > .env
 ```
 
-Para compilar Android com Flutter 3.47 no container do projeto, use:
+Para compilar Android com Flutter 3.47.7 no container do projeto, use:
 
 ```sh
 ./tool/build_android.sh debug
 ./tool/build_android.sh release
 ```
 
-O script lê `.env` automaticamente e grava os APKs em `build/release-artifact/`. O modo `debug` é otimizado para o emulador Android `x86_64`; `release` inclui as arquiteturas padrão do Flutter. Para executar diretamente com Flutter instalado no host:
+O script lê `.env` automaticamente, seleciona a tag oficial Flutter 3.47.7 dentro do container e grava o APK release com o nome exigido pelo desafio em `build/release-artifact/resimilar-teste-santos.apk`. O modo `debug` é otimizado para o emulador Android `x86_64` e usa o nome `resimilar-teste-santos-debug.apk`; `release` inclui as arquiteturas padrão do Flutter. Para executar diretamente com Flutter instalado no host:
 
 ```sh
 flutter pub get
@@ -32,7 +32,7 @@ flutter run \
   --dart-define=STORE_URL=https://play.google.com/store/apps/details?id=com.resimilar.app
 ```
 
-O script copia o APK final para `build/release-artifact/resimilar-teste-santos-<modo>.apk`. Para gerar release, use `./tool/build_android.sh release`. Se preferir compilar sem o script:
+Para gerar release, use `./tool/build_android.sh release`. Se preferir compilar sem o script:
 
 ```sh
 flutter build apk --release \
@@ -75,7 +75,9 @@ O host macOS 13.7.1 não executa Flutter 3.47 diretamente; o container Linux foi
 
 ## Horas gastas
 
-Horas cronometradas informadas pelo participante: **10 horas** no total.
+O primeiro registro do projeto no histórico Git é de **19/10/2026 às 11:37 BRT** (`2be9ec5`). Até **21/10/2026 às 11:44 BRT**, passaram **48 h 7 min de calendário**. Esse período inclui pausas e não representa horas efetivamente trabalhadas.
+
+O participante havia informado **10 horas de trabalho ativo** na estimativa anterior. O Git registra commits, mas não cronometra sessões; por isso, não é possível recalcular horas ativas com precisão a partir do histórico.
 
 | Etapa | Horas |
 |---|---:|

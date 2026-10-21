@@ -97,7 +97,9 @@ class AppContentSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.radiusCard)),
+    borderRadius: BorderRadius.vertical(
+      bottom: Radius.circular(AppRadius.radiusCard),
+    ),
     child: ColoredBox(color: AppColors.colorSurfaceRaised, child: child),
   );
 }

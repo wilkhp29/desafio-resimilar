@@ -1,0 +1,9 @@
+osv-scanner version: 2.7.0
+osv-scalibr version: 0.5.3
+commit: bfe2f84abd2f09fe0b83ba7f6dad40d296762f40
+built at: 2026-10-12T00:39:39Z
+Starting filesystem walk for root: /
+Scanned /src/pubspec.lock file and found 78 packages
+End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 5.12389ms elapsed, 5.124299ms wall time
+
+No issues found

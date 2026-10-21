@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -29,9 +31,45 @@ class _HomeScreenState extends State<HomeScreen>
   final _findKey = GlobalKey<FindScreenState>();
   final _profileKey = GlobalKey<ProfileScreenState>();
 
+  /// Espaço entre o fim do conteúdo e o topo da faixa rosa (conforme o design).
+  static const _navTopGap = 29.0;
+
+  /// Altura da faixa rosa, sem contar a safe area inferior.
+  static const _pinkBaseHeight = 64.0;
+
+  /// Distância do topo da faixa rosa até o centro dos ícones.
+  static const _iconCenterFromPinkTop = 26.0;
+
+  /// Quanto o centro do semicírculo do recorte fica abaixo do centro do ícone
+  /// (medido no design: 31,5px abaixo do topo da faixa, ícone em 26px).
+  static const _notchCircleBelowIcon = 5.5;
+
+  /// Espessura do anel do ícone selecionado (1px no design).
+  static const _selectionRingWidth = 1.0;
+
+  /// Margem esquerda da fileira de ícones.
+  static const _slotPadding = 8.75;
+
+  /// Largura do espaço de cada ícone não selecionado (círculo de 32px + folga).
+  static const _slotWidth = 38.5;
+
+  /// Largura do espaço da aba selecionada (inclui o respiro do recorte).
+  static const _selectedSlotWidth = 66.5;
+
+  /// Centro horizontal do ícone [index] quando a aba [selected] está ativa.
+  /// Com a aba 0 selecionada isso dá 42, 94.5, 133, 171.5, 210, 248.5 e 287,
+  /// as posições do design. O espaço extra acompanha a aba selecionada.
+  static double _centerOf(int index, int selected) {
+    var x = _slotPadding;
+    for (var i = 0; i < index; i++) {
+      x += i == selected ? _selectedSlotWidth : _slotWidth;
+    }
+    return x + (index == selected ? _selectedSlotWidth : _slotWidth) / 2;
+  }
+
   static const _tabs = [
     (label: 'Encontrar', icon: PhosphorIconsRegular.magnifyingGlass),
-    (label: 'Cartas', icon: PhosphorIconsRegular.link),
+    (label: 'Cartas', icon: PhosphorIconsRegular.paperclip),
     (label: 'Conexões', icon: PhosphorIconsRegular.heart),
     (label: 'Meu perfil', icon: PhosphorIconsRegular.user),
     (label: 'Conversas', icon: PhosphorIconsRegular.bookOpen),
@@ -114,6 +152,13 @@ class _HomeScreenState extends State<HomeScreen>
     final tabAnimationDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 220);
+
+    // Tudo é posicionado a partir do topo da faixa rosa, como no design.
+    final pinkTop = _navTopGap;
+    final iconCenter = pinkTop + _iconCenterFromPinkTop * textScale;
+    final barHeight = pinkTop + _pinkBaseHeight * textScale;
+    final notchCircleCenterY = iconCenter + _notchCircleBelowIcon;
+
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -167,114 +212,140 @@ class _HomeScreenState extends State<HomeScreen>
           ),
         ),
       ),
-      bottomNavigationBar: ColoredBox(
-        color: AppColors.colorBrandDefault,
+      // A faixa rosa e o recorte em "U" atrás do ícone selecionado são um único
+      // desenho; o centro do recorte é animado junto com o anel de seleção.
+      bottomNavigationBar: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: _centerOf(_selected, _selected)),
+        duration: tabAnimationDuration,
+        curve: Curves.easeOutCubic,
+        builder: (context, notchCenter, child) => CustomPaint(
+          key: const ValueKey('main-bottom-navigation'),
+          painter: _HomeNavigationBackgroundPainter(
+            pinkTop: pinkTop,
+            notchCenter: notchCenter,
+            notchCircleCenterY: notchCircleCenterY,
+            contentMaxWidth: 640,
+          ),
+          child: child,
+        ),
         child: SafeArea(
           top: false,
           child: SizedBox(
-            key: const ValueKey('main-bottom-navigation'),
-            height: 76 * textScale,
+            key: const ValueKey('main-bottom-navigation-content'),
+            height: barHeight,
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final cellWidth = constraints.maxWidth / _tabs.length;
-                    final barHeight = 76 * textScale;
-                    final notchWidth = cellWidth < 56 ? cellWidth : 56.0;
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        AnimatedPositionedDirectional(
-                          key: const ValueKey('bottom-tab-notch-motion'),
-                          start:
-                              cellWidth * _selected +
-                              (cellWidth - notchWidth) / 2,
-                          top: 0,
-                          width: notchWidth,
-                          height: barHeight,
-                          duration: tabAnimationDuration,
-                          curve: Curves.easeOutCubic,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: AppColors.colorSurfaceRaised,
-                              borderRadius: BorderRadius.vertical(
-                                bottom: Radius.circular(notchWidth / 2),
-                              ),
+                    final selectedCenter = _centerOf(_selected, _selected);
+                    return SizedBox(
+                      width: constraints.maxWidth,
+                      height: barHeight,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          // Marcador invisível da posição do recorte (o recorte
+                          // em si é desenhado pelo painter da faixa rosa).
+                          AnimatedPositionedDirectional(
+                            key: const ValueKey('bottom-tab-notch-motion'),
+                            start: selectedCenter - 29,
+                            top: pinkTop,
+                            width: 58,
+                            height: notchCircleCenterY + 29 - pinkTop,
+                            duration: tabAnimationDuration,
+                            curve: Curves.easeOutCubic,
+                            child: const IgnorePointer(
+                              child: SizedBox.shrink(),
                             ),
                           ),
-                        ),
-                        Row(
-                          children: List.generate(_tabs.length, (index) {
-                            final selected = _selected == index;
-                            return Expanded(
+                          for (var index = 0; index < _tabs.length; index++)
+                            AnimatedPositionedDirectional(
+                              start: _centerOf(index, _selected) - 24,
+                              top: iconCenter - 24,
+                              width: 48,
+                              height: 48,
+                              duration: tabAnimationDuration,
+                              curve: Curves.easeOutCubic,
                               child: Semantics(
                                 label: _tabs[index].label,
                                 button: true,
-                                selected: selected,
+                                selected: _selected == index,
                                 child: InkWell(
+                                  customBorder: const CircleBorder(),
                                   onTap: () => _selectTab(index),
-                                  child: SizedBox.expand(
-                                    child: Center(
-                                      child: Container(
-                                        width: 30,
-                                        height: 30,
-                                        decoration: const BoxDecoration(
-                                          color: AppColors.colorSurfaceDefault,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Center(
-                                          child: PhosphorIcon(
-                                            _tabs[index].icon,
-                                            size: AppSize.sizeIconSm,
-                                            color:
-                                                AppColors.colorContentDefault,
-                                          ),
+                                  child: Center(
+                                    child: Container(
+                                      key: ValueKey(
+                                        'bottom-tab-icon-background-$index',
+                                      ),
+                                      width: 32,
+                                      height: 32,
+                                      decoration: BoxDecoration(
+                                        color: index == 3
+                                            ? AppColors.colorSurfaceMedia
+                                            : AppColors.colorSurfaceDefault,
+                                        shape: BoxShape.circle,
+                                        // O ícone de perfil tem um contorno
+                                        // fino e claro no design.
+                                        border: index == 3
+                                            ? Border.all(
+                                                color: AppColors
+                                                    .colorSurfaceDefault,
+                                              )
+                                            : null,
+                                      ),
+                                      child: Center(
+                                        child: PhosphorIcon(
+                                          _tabs[index].icon,
+                                          size: AppSize.sizeIconSm,
+                                          color: index == 3
+                                              ? AppColors.colorContentInverse
+                                              : AppColors.colorContentDefault,
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
-                            );
-                          }),
-                        ),
-                        AnimatedPositionedDirectional(
-                          key: const ValueKey('bottom-tab-selection-motion'),
-                          start: cellWidth * _selected + (cellWidth - 40) / 2,
-                          top: (barHeight - 40) / 2,
-                          width: 40,
-                          height: 40,
-                          duration: tabAnimationDuration,
-                          curve: Curves.easeOutCubic,
-                          child: IgnorePointer(
-                            child: Container(
-                              key: const ValueKey('bottom-tab-selection'),
-                              decoration: BoxDecoration(
-                                color: AppColors.colorSurfaceRaised,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColors.colorBrandDefault,
-                                  width: AppBorder.borderEmphasis,
-                                ),
-                              ),
-                              child: Center(
-                                child: AnimatedSwitcher(
-                                  duration: tabAnimationDuration,
-                                  switchInCurve: Curves.easeOutCubic,
-                                  switchOutCurve: Curves.easeInCubic,
-                                  child: PhosphorIcon(
-                                    _tabs[_selected].icon,
-                                    key: ValueKey(_selected),
-                                    size: AppSize.sizeIconMd,
+                            ),
+                          AnimatedPositionedDirectional(
+                            key: const ValueKey('bottom-tab-selection-motion'),
+                            start: selectedCenter - 20,
+                            top: iconCenter - 20,
+                            width: 40,
+                            height: 40,
+                            duration: tabAnimationDuration,
+                            curve: Curves.easeOutCubic,
+                            child: IgnorePointer(
+                              child: Container(
+                                key: const ValueKey('bottom-tab-selection'),
+                                decoration: BoxDecoration(
+                                  color: AppColors.colorSurfaceRaised,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
                                     color: AppColors.colorBrandDefault,
+                                    width: _selectionRingWidth,
+                                  ),
+                                ),
+                                child: Center(
+                                  child: AnimatedSwitcher(
+                                    duration: tabAnimationDuration,
+                                    switchInCurve: Curves.easeOutCubic,
+                                    switchOutCurve: Curves.easeInCubic,
+                                    child: PhosphorIcon(
+                                      _tabs[_selected].icon,
+                                      key: ValueKey(_selected),
+                                      size: AppSize.sizeIconMd,
+                                      color: AppColors.colorBrandDefault,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     );
                   },
                 ),
@@ -291,4 +362,90 @@ class _HomeScreenState extends State<HomeScreen>
     description:
         'Esta área não faz parte do desafio. Você pode voltar para Encontrar ou Meu Perfil pela barra inferior.',
   );
+}
+
+class _HomeNavigationBackgroundPainter extends CustomPainter {
+  const _HomeNavigationBackgroundPainter({
+    required this.pinkTop,
+    required this.notchCenter,
+    required this.notchCircleCenterY,
+    required this.contentMaxWidth,
+  });
+
+  /// Posição Y (dentro da área pintada) onde a faixa rosa começa.
+  final double pinkTop;
+
+  /// Centro X do recorte, relativo à coluna de conteúdo (mesma referência de
+  /// `_centerOf`).
+  final double notchCenter;
+
+  /// Centro Y do semicírculo que forma o fundo do recorte.
+  final double notchCircleCenterY;
+
+  /// Largura máxima da coluna de conteúdo, que fica centralizada na tela.
+  final double contentMaxWidth;
+
+  /// Raio do fundo do recorte (recorte com 58px de largura).
+  static const _notchRadius = 29.0;
+
+  /// Raio dos cantos arredondados da faixa rosa junto às paredes do recorte.
+  static const _shoulderRadius = 20.0;
+
+  /// Raio da curva no canto superior direito da faixa rosa.
+  static const _topRightRadius = 20.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final contentLeft =
+        (size.width - math.min(size.width, contentMaxWidth)) / 2;
+    final centerX = contentLeft + notchCenter;
+    final notchLeft = centerX - _notchRadius;
+    final notchRight = centerX + _notchRadius;
+    // Quando a aba está perto da borda, o ombro rosa é mais estreito que o raio.
+    final leftRadius = math.min(_shoulderRadius, math.max(notchLeft, 0.0));
+    final rightRadius = math.min(
+      _shoulderRadius,
+      math.max(size.width - notchRight, 0.0),
+    );
+
+    final path = Path()
+      ..moveTo(0, pinkTop)
+      // Ombro esquerdo e parede esquerda do recorte.
+      ..lineTo(notchLeft - leftRadius, pinkTop)
+      ..arcToPoint(
+        Offset(notchLeft, pinkTop + leftRadius),
+        radius: Radius.circular(leftRadius),
+      )
+      ..lineTo(notchLeft, notchCircleCenterY)
+      // Fundo arredondado do recorte (semicírculo).
+      ..arcToPoint(
+        Offset(notchRight, notchCircleCenterY),
+        radius: const Radius.circular(_notchRadius),
+        clockwise: false,
+      )
+      // Parede direita do recorte e ombro direito.
+      ..lineTo(notchRight, pinkTop + rightRadius)
+      ..arcToPoint(
+        Offset(notchRight + rightRadius, pinkTop),
+        radius: Radius.circular(rightRadius),
+      )
+      // Canto superior direito da faixa rosa.
+      ..lineTo(size.width - _topRightRadius, pinkTop)
+      ..arcToPoint(
+        Offset(size.width, pinkTop - _topRightRadius),
+        radius: const Radius.circular(_topRightRadius),
+        clockwise: false,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = AppColors.colorBrandDefault);
+  }
+
+  @override
+  bool shouldRepaint(_HomeNavigationBackgroundPainter oldDelegate) =>
+      oldDelegate.pinkTop != pinkTop ||
+      oldDelegate.notchCenter != notchCenter ||
+      oldDelegate.notchCircleCenterY != notchCircleCenterY ||
+      oldDelegate.contentMaxWidth != contentMaxWidth;
 }

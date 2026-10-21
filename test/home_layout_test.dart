@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import 'package:resimilar_challenge/core/design/app_tokens.g.dart';
 import 'package:resimilar_challenge/core/design/app_theme.dart';
 import 'package:resimilar_challenge/core/network/api_client.dart';
 import 'package:resimilar_challenge/core/session/session_store.dart';
@@ -11,6 +13,7 @@ import 'package:resimilar_challenge/data/repositories/resimilar_repository.dart'
 import 'package:resimilar_challenge/presentation/home/home_screen.dart';
 import 'package:resimilar_challenge/presentation/auth/auth_screen.dart';
 import 'package:resimilar_challenge/presentation/shared/update_screen.dart';
+import 'package:resimilar_challenge/presentation/shared/widgets.dart';
 import 'package:resimilar_challenge/presentation/auth/widgets/otp_code_input.dart';
 
 class _MemoryDatabase extends LocalDatabase {
@@ -28,11 +31,13 @@ class _MemoryDatabase extends LocalDatabase {
 }
 
 class _HomeRepository extends ResimilarRepository {
-  _HomeRepository({bool hasSuggestion = false})
+  _HomeRepository({bool hasSuggestion = false, bool hasPhotos = false})
     : _hasSuggestion = hasSuggestion,
+      _hasPhotos = hasPhotos,
       super(ApiClient(), SessionStore(), _MemoryDatabase());
 
   final bool _hasSuggestion;
+  final bool _hasPhotos;
 
   @override
   Stream<List<ConnectivityResult>> get connectivityChanges => Stream.empty();
@@ -59,7 +64,25 @@ class _HomeRepository extends ResimilarRepository {
       'profession': 'Arquiteto',
       'bio': 'Gosto de caminhar, cozinhar e de conversas sem pressa.',
     },
-    'photos': const [],
+    'photos': _hasPhotos
+        ? [
+            {
+              'id': 'photo-1',
+              'url': 'https://example.invalid/1.jpg',
+              'caption': 'Foto 1',
+            },
+            {
+              'id': 'photo-2',
+              'url': 'https://example.invalid/2.jpg',
+              'caption': 'Foto 2',
+            },
+            {
+              'id': 'photo-3',
+              'url': 'https://example.invalid/3.jpg',
+              'caption': 'Foto 3',
+            },
+          ]
+        : const [],
     'has_evaluated_you': true,
     'indicators': {'compatibility': 81, 'similarity': 79},
     'items': [
@@ -209,6 +232,61 @@ void main() {
     expect(navTarget.bottom, greaterThan(850));
   });
 
+  testWidgets(
+    'matches the compact home navigation positions in the reference',
+    (tester) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = const Size(786, 2114);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: HomeScreen(repository: _HomeRepository(), onLoggedOut: () {}),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      final marker = find.byKey(const ValueKey('bottom-tab-selection'));
+      final notch = find.byKey(const ValueKey('bottom-tab-notch-motion'));
+      expect(tester.getCenter(marker).dx, closeTo(42, 1));
+      expect(tester.getRect(marker).width, closeTo(40, 1));
+      expect(tester.getRect(notch).width, closeTo(58, 1));
+
+      const expectedCenters = <String, double>{
+        'Cartas': 94.5,
+        'Conexões': 133,
+        'Meu perfil': 171.5,
+        'Conversas': 210,
+        'Interesses': 248.5,
+        'Mais': 287,
+      };
+      for (final entry in expectedCenters.entries) {
+        final target = find.bySemanticsLabel(entry.key);
+        expect(tester.getCenter(target).dx, closeTo(entry.value, 1));
+        expect(tester.getRect(target).width, greaterThanOrEqualTo(48));
+        expect(tester.getRect(target).height, greaterThanOrEqualTo(48));
+      }
+
+      final profileIcon = tester.widget<PhosphorIcon>(
+        find.descendant(
+          of: find.bySemanticsLabel('Meu perfil'),
+          matching: find.byType(PhosphorIcon),
+        ),
+      );
+      final profileIconBackground = tester.widget<Container>(
+        find.byKey(const ValueKey('bottom-tab-icon-background-3')),
+      );
+      expect(profileIcon.color, AppColors.colorContentInverse);
+      expect(
+        (profileIconBackground.decoration! as BoxDecoration).color,
+        AppColors.colorSurfaceMedia,
+      );
+    },
+  );
+
   testWidgets('keeps navigation touch targets visible at larger text scale', (
     tester,
   ) async {
@@ -327,8 +405,8 @@ void main() {
     );
     expect(fade.opacity.value, 1);
     expect(notch.duration, Duration.zero);
-    expect(notch.width, 56);
-    expect(notch.height, 76);
+    expect(notch.width, 58);
+    expect(notch.height, 67);
     expect(iconTransition.duration, Duration.zero);
   });
 
@@ -431,6 +509,58 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Find renders exactly four interactive tabs from the shared tab rail',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(393, 852);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: HomeScreen(
+            repository: _HomeRepository(hasSuggestion: true),
+            onLoggedOut: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Finder selected(String label) => find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label == label &&
+            widget.properties.selected == true,
+      );
+
+      expect(find.byKey(const ValueKey('top-tab-label-rail')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PillTabs),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Semantics && widget.properties.button == true,
+          ),
+        ),
+        findsNWidgets(4),
+      );
+
+      await tester.tap(find.bySemanticsLabel('Indicadores'));
+      await tester.pumpAndSettle();
+      expect(selected('Indicadores'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Denunciar e bloquear'));
+      await tester.pumpAndSettle();
+      expect(selected('Denunciar e bloquear'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Características'));
+      await tester.pumpAndSettle();
+      expect(selected('Características'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('captures remaining internal tab states on a phone', (
     tester,
@@ -616,6 +746,202 @@ void main() {
       }
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('matches the Find header and General profile composition', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(393, 852);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: HomeScreen(
+          repository: _HomeRepository(hasSuggestion: true),
+          onLoggedOut: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('top-tab-label-rail')), findsOneWidget);
+    for (final label in [
+      'Geral',
+      'Indicadores',
+      'Características',
+      'Denunciar e bloquear',
+    ]) {
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              widget.properties.label == label &&
+              widget.properties.button == true,
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find
+          .descendant(
+            of: find.byType(PillTabs),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Semantics && widget.properties.button == true,
+            ),
+          )
+          .evaluate(),
+      hasLength(4),
+    );
+    expect(
+      find.byKey(const ValueKey('find-current-tab-label')),
+      findsOneWidget,
+    );
+
+    final bio = find.text(
+      'Gosto de caminhar, cozinhar e de conversas sem pressa.',
+    );
+    final profession = find.text('Arquiteto');
+    await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    final indicators = find.text('Indicadores').last;
+    expect(
+      tester.getTopLeft(bio).dy,
+      lessThan(tester.getTopLeft(profession).dy),
+    );
+    expect(
+      tester.getTopLeft(profession).dy,
+      lessThan(tester.getTopLeft(indicators).dy),
+    );
+    expect(find.byKey(const ValueKey('find-indicator-card-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('find-indicator-card-1')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('find-indicator-card-0')),
+        matching: find.text('81%'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('find-indicator-card-1')),
+        matching: find.text('79%'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Não é para mim'), findsOneWidget);
+    expect(find.text('Quero Te Conhecer'), findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+    await tester.pumpAndSettle();
+    expect(find.text('Distância'), findsOneWidget);
+    expect(find.text('1–5 km de você'), findsOneWidget);
+    expect(find.text('Não é para mim'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows photo pagination only for the available photos', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(393, 852);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: HomeScreen(
+          repository: _HomeRepository(hasSuggestion: true, hasPhotos: true),
+          onLoggedOut: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const ValueKey('find-photo-dot-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('find-photo-dot-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('find-photo-dot-2')), findsOneWidget);
+    expect(find.text('1/3'), findsNothing);
+    expect(
+      tester
+          .widget<Text>(
+            find.text('Gosto de caminhar, cozinhar e de conversas sem pressa.'),
+          )
+          .style,
+      AppType.styles['text-caption']?.copyWith(fontSize: 11.5),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps decision labels inside the buttons on a narrow phone', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(375, 812);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: HomeScreen(
+          repository: _HomeRepository(hasSuggestion: true, hasPhotos: true),
+          onLoggedOut: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final label in ['Não é para mim', 'Quero Te Conhecer']) {
+      expect(find.text(label), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text(label),
+          matching: find.byType(FittedBox),
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('preserves decision label padding at 1.3 text scale', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(375, 812);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: HomeScreen(
+            repository: _HomeRepository(hasSuggestion: true, hasPhotos: true),
+            onLoggedOut: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final label in ['Não é para mim', 'Quero Te Conhecer']) {
+      final labelText = tester.widget<Text>(find.text(label));
+      expect(labelText.maxLines, 2);
+      expect(
+        find.ancestor(
+          of: find.text(label),
+          matching: find.byType(FittedBox),
+        ),
+        findsNothing,
+      );
+    }
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('captures complete authentication and update screens', (

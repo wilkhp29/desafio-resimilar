@@ -71,13 +71,14 @@ class SurfaceCard extends StatelessWidget {
 }
 
 class AppFrame extends StatelessWidget {
-  const AppFrame({required this.child, super.key});
+  const AppFrame({required this.child, this.margin, super.key});
 
   final Widget child;
+  final EdgeInsetsGeometry? margin;
 
   @override
   Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.all(AppSpace.spaceMd),
+    margin: margin ?? const EdgeInsets.all(AppSpace.spaceMd),
     padding: const EdgeInsets.all(AppSpace.spaceXs),
     decoration: BoxDecoration(
       color: AppColors.colorSurfaceDefault,
@@ -116,12 +117,17 @@ class MediaPlaceholder extends StatelessWidget {
 }
 
 class PhotoPlaceholder extends StatelessWidget {
-  const PhotoPlaceholder({required this.aspectRatio, super.key});
+  const PhotoPlaceholder({
+    required this.aspectRatio,
+    this.bottomPadding = AppSpace.spaceMd,
+    super.key,
+  });
   final double aspectRatio;
+  final double bottomPadding;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpace.spaceMd),
+    padding: EdgeInsets.only(bottom: bottomPadding),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.radiusCard),
       child: AspectRatio(

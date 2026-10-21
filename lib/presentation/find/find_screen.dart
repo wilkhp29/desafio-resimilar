@@ -360,10 +360,21 @@ class FindScreenState extends State<FindScreen> {
       'Denunciar',
     ];
     return AppFrame(
+      margin: const EdgeInsets.fromLTRB(
+        AppSpace.spaceMd,
+        54,
+        AppSpace.spaceMd,
+        0,
+      ),
       child: Column(
         children: [
           PillTabs(
-            labels: labels,
+            labels: const [
+              'Geral',
+              'Indicadores',
+              'Características',
+              'Denunciar',
+            ],
             accessibilityLabels: const [
               'Geral',
               'Indicadores',
@@ -388,6 +399,23 @@ class FindScreenState extends State<FindScreen> {
                       padding: const EdgeInsets.all(AppSpace.spaceSm),
                       child: InlineNotice(message: _error!, error: true),
                     ),
+                  SizedBox(
+                    height: 20,
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: AppSpace.spaceXs),
+                        child: ExcludeSemantics(
+                          child: Text(
+                            labels[_tab],
+                            key: const ValueKey('find-current-tab-label'),
+                            style: AppType.styles['text-caption-strong']
+                                ?.copyWith(color: AppColors.colorBrandDefault),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                   Expanded(
                     child: TabContentTransition(
                       index: _tab,
@@ -404,7 +432,12 @@ class FindScreenState extends State<FindScreen> {
                       top: false,
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsets.all(AppSpace.spaceSm),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpace.spaceMd,
+                          AppSpace.spaceSm,
+                          AppSpace.spaceMd,
+                          20,
+                        ),
                         child: Row(
                           children: [
                             Expanded(
@@ -415,26 +448,34 @@ class FindScreenState extends State<FindScreen> {
                                   side: const BorderSide(
                                     color: AppColors.colorContentDefault,
                                   ),
-                                  padding: EdgeInsets.zero,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpace.spaceXs,
+                                  ),
                                   textStyle: AppType.styles['text-body-strong'],
                                 ),
                                 onPressed: _saving
                                     ? null
                                     : () => _decision('pass'),
-                                child: const Text('Não é para mim'),
+                                child: _DecisionButtonLabel(
+                                  'Não é para mim',
+                                ),
                               ),
                             ),
                             const SizedBox(width: AppSpace.spaceSm),
                             Expanded(
                               child: FilledButton(
                                 style: FilledButton.styleFrom(
-                                  padding: EdgeInsets.zero,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpace.spaceXs,
+                                  ),
                                   textStyle: AppType.styles['text-body-strong'],
                                 ),
                                 onPressed: _saving
                                     ? null
                                     : () => _decision('meet'),
-                                child: const Text('Quero Te Conhecer'),
+                                child: _DecisionButtonLabel(
+                                  'Quero Te Conhecer',
+                                ),
                               ),
                             ),
                           ],
@@ -455,8 +496,14 @@ class FindScreenState extends State<FindScreen> {
     final photos = (_suggestion!['photos'] as List? ?? const [])
         .cast<Map<String, dynamic>>();
     final distance = (_suggestion!['distance'] as Map<String, dynamic>? ?? {});
+    final bio = person['bio']?.toString() ?? '';
     return ListView(
-      padding: const EdgeInsets.all(AppSpace.spaceMd),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.spaceMd,
+        AppSpace.spaceMd,
+        AppSpace.spaceMd,
+        AppSpace.spaceMd,
+      ),
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.spaceSm),
@@ -476,7 +523,7 @@ class FindScreenState extends State<FindScreen> {
                     vertical: AppSpace.space2Xs,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.colorSurfaceDefault,
+                    color: AppColors.colorSurfaceField,
                     borderRadius: BorderRadius.circular(AppRadius.radiusPill),
                   ),
                   child: Row(
@@ -498,11 +545,32 @@ class FindScreenState extends State<FindScreen> {
           ),
         ),
         if (photos.isNotEmpty)
-          PhotoCarousel(photos: photos, repository: widget.repository)
+          PhotoCarousel(
+            photos: photos,
+            repository: widget.repository,
+            showCounter: false,
+            description: bio,
+          )
         else
           LayoutBuilder(
-            builder: (context, constraints) => PhotoPlaceholder(
-              aspectRatio: constraints.maxWidth > 520 ? 1.05 : 0.82,
+            builder: (context, constraints) => Column(
+              children: [
+                PhotoPlaceholder(
+                  aspectRatio: constraints.maxWidth > 520 ? 1.05 : 0.80,
+                  bottomPadding: AppSpace.spaceXs,
+                ),
+                if (bio.isNotEmpty)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      bio,
+                      style: AppType.styles['text-caption']?.copyWith(
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: AppSpace.spaceMd),
+              ],
             ),
           ),
         Container(
@@ -530,12 +598,14 @@ class FindScreenState extends State<FindScreen> {
           ),
         ),
         const SectionTitle('Indicadores'),
+        const SizedBox(height: AppSpace.space2Xs / 2),
         Row(
           children: [
             Expanded(
               child: _indicator(
                 'Compatibilidade',
                 _suggestion!['indicators']?['compatibility'],
+                0,
               ),
             ),
             const SizedBox(width: AppSpace.spaceSm),
@@ -543,14 +613,10 @@ class FindScreenState extends State<FindScreen> {
               child: _indicator(
                 'Similaridade',
                 _suggestion!['indicators']?['similarity'],
+                1,
               ),
             ),
           ],
-        ),
-        const SizedBox(height: AppSpace.spaceMd),
-        Text(
-          person['bio']?.toString() ?? '',
-          style: AppType.styles['text-body'],
         ),
         const SizedBox(height: AppSpace.spaceMd),
         SurfaceCard(
@@ -587,15 +653,26 @@ class FindScreenState extends State<FindScreen> {
     );
   }
 
-  Widget _indicator(String label, dynamic value) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(label, style: AppType.styles['text-body-sm']),
-      Text(
-        value == null ? '—' : '$value%',
-        style: AppType.styles['text-indicator'],
-      ),
-    ],
+  Widget _indicator(String label, dynamic value, int index) => Container(
+    key: ValueKey('find-indicator-card-$index'),
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSpace.spaceMd,
+      vertical: AppSpace.spaceMd + AppSpace.space2Xs / 2,
+    ),
+    decoration: BoxDecoration(
+      color: AppColors.colorSurfaceField,
+      borderRadius: BorderRadius.circular(AppRadius.radiusCard),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppType.styles['text-body-sm']),
+        Text(
+          value == null ? '—' : '$value%',
+          style: AppType.styles['text-indicator'],
+        ),
+      ],
+    ),
   );
 
   Widget _indicatorsTab() {
@@ -1415,16 +1492,41 @@ class FindScreenState extends State<FindScreen> {
       );
 }
 
+class _DecisionButtonLabel extends StatelessWidget {
+  const _DecisionButtonLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    if (textScale > 1) {
+      return Text(
+        label,
+        maxLines: 2,
+        softWrap: true,
+        textAlign: TextAlign.center,
+      );
+    }
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(label, maxLines: 1),
+    );
+  }
+}
+
 class PhotoCarousel extends StatefulWidget {
   const PhotoCarousel({
     required this.photos,
     required this.repository,
     this.showCounter = true,
+    this.description,
     super.key,
   });
   final List<Map<String, dynamic>> photos;
   final ResimilarRepository repository;
   final bool showCounter;
+  final String? description;
   @override
   State<PhotoCarousel> createState() => _PhotoCarouselState();
 }
@@ -1441,7 +1543,7 @@ class _PhotoCarouselState extends State<PhotoCarousel> {
             builder: (context, constraints) => ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.radiusCard),
               child: AspectRatio(
-                aspectRatio: constraints.maxWidth > 520 ? 1.05 : 0.82,
+                aspectRatio: constraints.maxWidth > 520 ? 1.05 : 0.80,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -1499,20 +1601,24 @@ class _PhotoCarouselState extends State<PhotoCarousel> {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.only(
-              top: AppSpace.spaceXs,
-              left: AppSpace.spaceXs,
-              right: AppSpace.spaceXs,
-            ),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                widget.photos[index]['caption']?.toString() ?? '',
-                style: AppType.styles['text-body-sm'],
+          if ((widget.description ??
+                  widget.photos[index]['caption']?.toString() ??
+                  '')
+              .isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.spaceXs),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  widget.description ??
+                      widget.photos[index]['caption']?.toString() ??
+                      '',
+                  style: AppType.styles['text-caption']?.copyWith(
+                    fontSize: 11.5,
+                  ),
+                ),
               ),
             ),
-          ),
           if (widget.photos.length > 1)
             Padding(
               padding: const EdgeInsets.only(top: AppSpace.spaceXs),
@@ -1521,6 +1627,7 @@ class _PhotoCarouselState extends State<PhotoCarousel> {
                 children: List.generate(
                   widget.photos.length,
                   (dot) => Container(
+                    key: ValueKey('find-photo-dot-$dot'),
                     width: 8,
                     height: 8,
                     margin: const EdgeInsets.symmetric(

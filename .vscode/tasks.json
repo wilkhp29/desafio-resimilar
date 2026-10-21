@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Flutter: run Resimilar (local)",
+      "type": "process",
+      "command": "/Users/williamsantos/development/flutter-3.38.10/bin/flutter",
+      "args": [
+        "run",
+        "--dart-define-from-file=.env",
+        "--dart-define=API_BASE_URL=https://216.238.107.65",
+        "--dart-define=STORE_URL=https://play.google.com/store/apps/details?id=com.resimilar.app"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

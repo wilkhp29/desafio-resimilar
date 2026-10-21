@@ -47,7 +47,7 @@ docker run --rm \
     rm -f "$flutter_root/bin/cache/flutter.version.json"
     flutter_version_output=$(flutter --version)
     printf "%s\n" "$flutter_version_output"
-    flutter_version_line=$(printf "%s\n" "$flutter_version_output" | sed -n "1p")
+    flutter_version_line=$(printf "%s\n" "$flutter_version_output" | awk "/^Flutter [0-9]/ { print; exit }")
     case "$flutter_version_line" in
       "Flutter $FLUTTER_VERSION "*) ;;
       *) printf "Versão Flutter incorreta: %s\n" "$flutter_version_line" >&2; exit 1 ;;

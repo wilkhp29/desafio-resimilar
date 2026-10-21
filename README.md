@@ -79,13 +79,15 @@ O primeiro registro do projeto no histórico Git é de **19/10/2026 às 11:37 BR
 
 O participante havia informado **10 horas de trabalho ativo** na estimativa anterior. O Git registra commits, mas não cronometra sessões; por isso, não é possível recalcular horas ativas com precisão a partir do histórico.
 
+A tabela abaixo mantém a divisão que acompanhava essa estimativa anterior; ela não representa uma nova cronometragem das revisões e builds feitos depois.
+
 | Etapa | Horas |
 |---|---:|
 | Análise do projeto e do brief | 2 h |
 | Estruturação da arquitetura e planejamento | 2 h |
-| Codificação das funcionalidades | 4 h |
+| Codificação das funcionalidades | 6 h |
 | Testes, análise estática e ajustes | 2 h |
-| **Total** | **10 h** |
+| **Total** | **12 h** |
 
 ## Ferramentas de IA
 

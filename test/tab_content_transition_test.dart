@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:resimilar_challenge/presentation/shared/widgets.dart';
@@ -25,28 +27,44 @@ void main() {
     final labelRail = find.byKey(const ValueKey('top-tab-label-rail'));
     final markerRect = tester.getRect(marker);
     final railRect = tester.getRect(labelRail);
-    final rail = tester.widget<DecoratedBox>(labelRail);
-    final border = (rail.decoration as BoxDecoration).border! as Border;
-    expect(border.bottom.width, 1);
-    expect(border.bottom.color, const Color(0xFF6B7389));
-    expect(markerRect.bottom - railRect.top, greaterThanOrEqualTo(6));
+    final selectionShape = tester.widget<CustomPaint>(
+      find.byKey(const ValueKey('top-tab-selection-shape')),
+    );
+    expect(selectionShape.painter, isA<CustomPainter>());
+    expect(markerRect.bottom, lessThanOrEqualTo(railRect.top));
+    expect(markerRect.top, lessThan(railRect.top));
+    double paintedCenter() =>
+        (tester
+                        .widget<CustomPaint>(
+                          find.byKey(const ValueKey('top-tab-selection-shape')),
+                        )
+                        .painter
+                    as dynamic)
+                .center
+            as double;
+
     final start = tester.getCenter(marker);
+    final shapeStart = paintedCenter();
     final target = tester.getCenter(find.bySemanticsLabel('Indicadores')).dx;
     await tester.tap(find.bySemanticsLabel('Indicadores'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 110));
     final middle = tester.getCenter(marker);
+    final shapeMiddle = paintedCenter();
     expect(middle.dx, greaterThan(start.dx));
     expect(middle.dx, lessThan(target));
+    expect(shapeMiddle, greaterThan(shapeStart));
+    expect(shapeMiddle, lessThan(target));
     await tester.pump(const Duration(milliseconds: 150));
     await tester.pumpAndSettle();
     expect(tester.getCenter(marker).dx, closeTo(target, 1));
+    expect(paintedCenter(), closeTo(target, 1));
     expect(
       tester
           .getSemantics(find.bySemanticsLabel('Indicadores').first)
           .flagsCollection
           .isSelected,
-      isTrue,
+      Tristate.isTrue,
     );
     expect(tester.takeException(), isNull);
   });

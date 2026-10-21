@@ -48,6 +48,34 @@ void main() {
     expect(calls, 2);
   });
 
+  test('normalizes a network error raised by the retry request', () async {
+    var calls = 0;
+    final client = ApiClient(
+      retryDelay: Duration.zero,
+      client: MockClient((_) async {
+        calls++;
+        if (calls == 1) {
+          return http.Response(
+            jsonEncode({'error': 'rate_limited'}),
+            429,
+            headers: {'retry-after': '0'},
+          );
+        }
+        throw http.ClientException('network unavailable');
+      }),
+    );
+
+    await expectLater(
+      client.get('/test/retry'),
+      throwsA(
+        isA<ApiFailure>()
+            .having((failure) => failure.isOffline, 'isOffline', isTrue)
+            .having((failure) => failure.code, 'code', 'network'),
+      ),
+    );
+    expect(calls, 2);
+  });
+
   test('treats a non-JSON 502 proxy response as offline', () async {
     final client = ApiClient(
       retryDelay: Duration.zero,

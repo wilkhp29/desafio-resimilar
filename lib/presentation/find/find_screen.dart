@@ -353,12 +353,6 @@ class FindScreenState extends State<FindScreen> {
   }
 
   Widget _suggestionView() {
-    final labels = const [
-      'Geral',
-      'Indicadores',
-      'Características',
-      'Denunciar',
-    ];
     return AppFrame(
       margin: const EdgeInsets.fromLTRB(
         AppSpace.spaceMd,
@@ -369,6 +363,7 @@ class FindScreenState extends State<FindScreen> {
       child: Column(
         children: [
           PillTabs(
+            key: const ValueKey('find-top-tabs'),
             labels: const [
               'Geral',
               'Indicadores',
@@ -385,8 +380,13 @@ class FindScreenState extends State<FindScreen> {
               PhosphorIconsRegular.identificationCard,
               PhosphorIconsRegular.chartBar,
               PhosphorIconsRegular.slidersHorizontal,
+              PhosphorIconsRegular.article,
+              PhosphorIconsRegular.listChecks,
+              PhosphorIconsRegular.penNib,
+              PhosphorIconsRegular.gift,
               PhosphorIconsRegular.prohibit,
             ],
+            visualTabIndices: const [0, 1, 2, 7],
             index: _tab,
             onChanged: (index) => setState(() => _tab = index),
           ),
@@ -399,23 +399,6 @@ class FindScreenState extends State<FindScreen> {
                       padding: const EdgeInsets.all(AppSpace.spaceSm),
                       child: InlineNotice(message: _error!, error: true),
                     ),
-                  SizedBox(
-                    height: 20,
-                    child: Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: AppSpace.spaceXs),
-                        child: ExcludeSemantics(
-                          child: Text(
-                            labels[_tab],
-                            key: const ValueKey('find-current-tab-label'),
-                            style: AppType.styles['text-caption-strong']
-                                ?.copyWith(color: AppColors.colorBrandDefault),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                   Expanded(
                     child: TabContentTransition(
                       index: _tab,
@@ -456,9 +439,7 @@ class FindScreenState extends State<FindScreen> {
                                 onPressed: _saving
                                     ? null
                                     : () => _decision('pass'),
-                                child: _DecisionButtonLabel(
-                                  'Não é para mim',
-                                ),
+                                child: _DecisionButtonLabel('Não é para mim'),
                               ),
                             ),
                             const SizedBox(width: AppSpace.spaceSm),
@@ -920,19 +901,22 @@ class FindScreenState extends State<FindScreen> {
             ),
             const SizedBox(height: AppSpace.spaceMd),
             Text('Motivo', style: AppType.styles['text-label']),
-            RadioGroup<String>(
-              groupValue: _reportReason,
-              onChanged: (value) => setState(() => _reportReason = value),
-              child: Column(
-                children: reasons
-                    .map(
-                      (reason) => RadioListTile<String>(
-                        value: reason['code'].toString(),
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(reason['label'].toString()),
-                      ),
-                    )
-                    .toList(),
+            Material(
+              color: Colors.transparent,
+              child: RadioGroup<String>(
+                groupValue: _reportReason,
+                onChanged: (value) => setState(() => _reportReason = value),
+                child: Column(
+                  children: reasons
+                      .map(
+                        (reason) => RadioListTile<String>(
+                          value: reason['code'].toString(),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(reason['label'].toString()),
+                        ),
+                      )
+                      .toList(),
+                ),
               ),
             ),
             const SizedBox(height: AppSpace.spaceMd),
@@ -949,11 +933,10 @@ class FindScreenState extends State<FindScreen> {
               ),
             ),
             const SizedBox(height: AppSpace.spaceSm),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.colorSurfaceDefault,
-                borderRadius: BorderRadius.circular(AppRadius.radiusControl),
-              ),
+            Material(
+              color: AppColors.colorSurfaceDefault,
+              borderRadius: BorderRadius.circular(AppRadius.radiusControl),
+              clipBehavior: Clip.antiAlias,
               child: CheckboxListTile(
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: AppSpace.spaceSm,
@@ -1508,10 +1491,7 @@ class _DecisionButtonLabel extends StatelessWidget {
         textAlign: TextAlign.center,
       );
     }
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(label, maxLines: 1),
-    );
+    return FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1));
   }
 }
 

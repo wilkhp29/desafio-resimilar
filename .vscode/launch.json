@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Resimilar (Flutter local)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--dart-define-from-file=.env",
+        "--dart-define=API_BASE_URL=https://216.238.107.65",
+        "--dart-define=STORE_URL=https://play.google.com/store/apps/details?id=com.resimilar.app"
+      ]
+    }
+  ]
+}

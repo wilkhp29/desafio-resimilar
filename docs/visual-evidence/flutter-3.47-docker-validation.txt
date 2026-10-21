@@ -1,0 +1,99 @@
+Formatted 4 files (0 changed) in 0.09 seconds.
+Analyzing workspace...                                          
+No issues found! (ran in 14.7s)
+00:00 +0: loading /workspace/test/home_layout_test.dart
+00:00 +0: /workspace/test/home_layout_test.dart: (setUpAll)
+00:00 +1: /workspace/test/home_layout_test.dart: (setUpAll)
+00:00 +2: /workspace/test/home_layout_test.dart: (setUpAll)
+00:00 +3: /workspace/test/home_layout_test.dart: (setUpAll)
+00:00 +4: /workspace/test/home_layout_test.dart: (setUpAll)
+00:00 +4: /workspace/test/home_layout_test.dart: PillTabs maps visual icon slots to logical destinations
+00:00 +5: /workspace/test/home_layout_test.dart: PillTabs maps visual icon slots to logical destinations
+00:00 +6: /workspace/test/home_layout_test.dart: PillTabs maps visual icon slots to logical destinations
+00:00 +7: /workspace/test/home_layout_test.dart: PillTabs maps visual icon slots to logical destinations
+00:01 +8: /workspace/test/tab_content_transition_test.dart: moves the top-tab selection marker between items
+00:01 +9: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:01 +10: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:01 +11: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:01 +12: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:01 +13: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:01 +14: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:01 +15: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:02 +16: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:02 +17: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:03 +18: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:04 +19: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:04 +20: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:04 +21: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:05 +22: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:05 +23: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:06 +24: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:06 +25: /workspace/test/home_layout_test.dart: renders the internal Find tabs and selected label
+00:06 +26: /workspace/test/photo_repository_test.dart: clears a failed in-flight request so the next build can retry
+00:07 +27: /workspace/test/photo_repository_test.dart: clears a failed in-flight request so the next build can retry
+00:07 +28: /workspace/test/photo_repository_test.dart: clears a failed in-flight request so the next build can retry
+00:07 +29: /workspace/test/photo_repository_test.dart: clears a failed in-flight request so the next build can retry
+00:07 +30: /workspace/test/photo_repository_test.dart: clears a failed in-flight request so the next build can retry
+00:07 +31: /workspace/test/photo_repository_test.dart: clears a failed in-flight request so the next build can retry
+00:07 +32: /workspace/test/photo_repository_test.dart: clears a failed in-flight request so the next build can retry
+00:10 +33: /workspace/test/home_layout_test.dart: captures remaining internal tab states on a phone
+00:10 +34: /workspace/test/home_layout_test.dart: captures characteristics at the reference viewport
+00:10 +35: /workspace/test/outbox_batch_test.dart: durably consolidates repeated edits by item and sends one batch request
+00:11 +36: /workspace/test/home_layout_test.dart: captures every Find subtab across responsive sizes
+00:11 +37: /workspace/test/home_layout_test.dart: captures every Find subtab across responsive sizes
+00:12 +38: /workspace/test/home_layout_test.dart: captures post-decision Find states across responsive sizes
+00:13 +39: /workspace/test/home_layout_test.dart: matches the Find header and General profile composition
+00:13 +40: /workspace/test/home_layout_test.dart: shows photo pagination only for the available photos
+00:14 +41: /workspace/test/home_layout_test.dart: keeps decision labels inside the buttons on a narrow phone
+00:14 +42: /workspace/test/home_layout_test.dart: preserves decision label padding at 1.3 text scale
+00:14 +43: /workspace/test/home_layout_test.dart: captures complete authentication and update screens
+00:15 +44: /workspace/test/home_layout_test.dart: (tearDownAll)
+00:16 +44: All tests passed!
+00:00 +0: loading /workspace/test/home_layout_test.dart
+00:00 +0: /workspace/test/brazilian_phone_formatter_test.dart: formats mobile and landline phones with Brazilian punctuation
+00:00 +1: /workspace/test/home_layout_test.dart: (setUpAll)
+00:00 +2: /workspace/test/home_layout_test.dart: (setUpAll)
+00:00 +3: /workspace/test/home_layout_test.dart: (setUpAll)
+00:00 +4: /workspace/test/home_layout_test.dart: (setUpAll)
+00:00 +4: /workspace/test/home_layout_test.dart: PillTabs maps visual icon slots to logical destinations
+00:00 +5: /workspace/test/home_layout_test.dart: PillTabs maps visual icon slots to logical destinations
+00:00 +6: /workspace/test/home_layout_test.dart: PillTabs maps visual icon slots to logical destinations
+00:01 +7: /workspace/test/tab_content_transition_test.dart: moves the top-tab selection marker between items
+00:01 +8: /workspace/test/photo_repository_test.dart: renews only an expired URL and caches the image by photo ID
+00:01 +9: /workspace/test/photo_repository_test.dart: renews only an expired URL and caches the image by photo ID
+00:01 +10: /workspace/test/photo_repository_test.dart: renews only an expired URL and caches the image by photo ID
+00:01 +11: /workspace/test/photo_repository_test.dart: renews only an expired URL and caches the image by photo ID
+00:05 +12: /workspace/test/photo_repository_test.dart: renews only an expired URL and caches the image by photo ID
+00:05 +13: /workspace/test/photo_repository_test.dart: renews only an expired URL and caches the image by photo ID
+00:05 +14: /workspace/test/photo_repository_test.dart: renews only an expired URL and caches the image by photo ID
+00:06 +15: /workspace/test/photo_repository_test.dart: renews only an expired URL and caches the image by photo ID
+00:06 +16: /workspace/test/photo_repository_test.dart: renews only an expired URL and caches the image by photo ID
+00:06 +17: /workspace/test/home_layout_test.dart: updates the selected icon and animates main tab changes
+00:06 +18: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:06 +19: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:07 +20: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:07 +21: /workspace/test/photo_repository_test.dart: encodes server photo IDs before using them in a cache path
+00:07 +22: /workspace/test/home_layout_test.dart: renders the bottom tab bar across phone tablet and desktop
+00:07 +23: /workspace/test/home_layout_test.dart: renders the bottom tab bar across phone tablet and desktop
+00:07 +24: /workspace/test/home_layout_test.dart: renders the bottom tab bar across phone tablet and desktop
+00:07 +25: /workspace/test/home_layout_test.dart: renders the bottom tab bar across phone tablet and desktop
+00:07 +26: /workspace/test/home_layout_test.dart: renders the bottom tab bar across phone tablet and desktop
+00:07 +27: /workspace/test/home_layout_test.dart: renders the bottom tab bar across phone tablet and desktop
+00:07 +28: /workspace/test/home_layout_test.dart: renders the bottom tab bar across phone tablet and desktop
+00:08 +29: /workspace/test/home_layout_test.dart: renders the bottom tab bar across phone tablet and desktop
+00:08 +30: /workspace/test/home_layout_test.dart: renders the bottom tab bar across phone tablet and desktop
+00:08 +31: /workspace/test/outbox_batch_test.dart: durably consolidates repeated edits by item and sends one batch request
+00:09 +32: /workspace/test/outbox_batch_test.dart: durably consolidates repeated edits by item and sends one batch request
+00:09 +33: /workspace/test/outbox_batch_test.dart: durably consolidates repeated edits by item and sends one batch request
+00:10 +34: /workspace/test/outbox_batch_test.dart: durably consolidates repeated edits by item and sends one batch request
+00:10 +35: /workspace/test/outbox_batch_test.dart: durably consolidates repeated edits by item and sends one batch request
+00:12 +36: /workspace/test/home_layout_test.dart: captures every Find subtab across responsive sizes
+00:13 +37: /workspace/test/outbox_batch_test.dart: keeps a newer edit made while an earlier batch is in flight
+00:13 +38: /workspace/test/home_layout_test.dart: captures post-decision Find states across responsive sizes
+00:14 +39: /workspace/test/home_layout_test.dart: matches the Find header and General profile composition
+00:14 +40: /workspace/test/home_layout_test.dart: shows photo pagination only for the available photos
+00:14 +41: /workspace/test/home_layout_test.dart: keeps decision labels inside the buttons on a narrow phone
+00:15 +42: /workspace/test/home_layout_test.dart: preserves decision label padding at 1.3 text scale
+00:15 +43: /workspace/test/home_layout_test.dart: captures complete authentication and update screens
+00:16 +44: /workspace/test/home_layout_test.dart: (tearDownAll)
+00:16 +44: All tests passed!

@@ -9,23 +9,35 @@ Aplicativo Android do desafio técnico Resimilar. A implementação cobre entrad
 
 ## Executar
 
-Na raiz do repositório, configure a chave no ambiente e execute:
+Configure a chave pessoal uma única vez no arquivo local `.env` (já ignorado pelo Git):
 
 ```sh
-export CANDIDATE_KEY='sua-chave-pessoal'
+printf 'CANDIDATE_KEY=%s\n' 'sua-chave-pessoal' > .env
+```
+
+Para compilar Android com Flutter 3.47 no container do projeto, use:
+
+```sh
+./tool/build_android.sh debug
+./tool/build_android.sh release
+```
+
+O script lê `.env` automaticamente e grava os APKs em `build/release-artifact/`. O modo `debug` é otimizado para o emulador Android `x86_64`; `release` inclui as arquiteturas padrão do Flutter. Para executar diretamente com Flutter instalado no host:
+
+```sh
 flutter pub get
 flutter run \
   --dart-define=API_BASE_URL=https://216.238.107.65 \
-  --dart-define=CANDIDATE_KEY="$CANDIDATE_KEY" \
+  --dart-define-from-file=.env \
   --dart-define=STORE_URL=https://play.google.com/store/apps/details?id=com.resimilar.app
 ```
 
-Para compilar o APK release:
+O script copia o APK final para `build/release-artifact/resimilar-teste-santos-<modo>.apk`. Para gerar release, use `./tool/build_android.sh release`. Se preferir compilar sem o script:
 
 ```sh
 flutter build apk --release \
   --dart-define=API_BASE_URL=https://216.238.107.65 \
-  --dart-define=CANDIDATE_KEY="$CANDIDATE_KEY" \
+  --dart-define-from-file=.env \
   --dart-define=STORE_URL=https://play.google.com/store/apps/details?id=com.resimilar.app
 cp build/app/outputs/flutter-apk/app-release.apk resimilar-teste-santos.apk
 ```
@@ -53,12 +65,13 @@ flutter analyze
 4. Sem conectividade, o último perfil sugerido pode ser apresentado do cache; uma decisão continua sujeita à confirmação do servidor e não é simulada localmente.
 5. O servidor é a autoridade para sessão, configuração, estado, catálogo, resultados, contagens e compatibilidade; a aplicação não calcula métricas de compatibilidade.
 6. As demais cinco áreas inferiores, login social, termos, verificação facial, recuperação por e-mail, vídeo, notificações/push e envio de fotos ficam fora do desafio, como especificado.
+7. A faixa superior de Encontrar mantém os oito ícones da referência para fidelidade visual; somente Geral, Indicadores, Características e Denunciar e bloquear são destinos interativos, conforme o escopo funcional da variante.
 
 ## Testes e verificações
 
-Os testes cobrem validação de payloads por tipo de endpoint, redução do estado da conta, validação de respostas do perfil e persistência/consolidação da fila com uma chamada de lote. A versão do Flutter disponível neste ambiente pode diferir da versão exigida; use os resultados mais recentes registrados no histórico do projeto e valide a compilação final em Flutter 3.47 stable.
+Os testes cobrem validação de payloads por tipo de endpoint, redução do estado da conta, validação de respostas do perfil e persistência/consolidação da fila com uma chamada de lote. As verificações de entrega foram executadas no container Linux local `resimilar-flutter:3.47.0` (Flutter 3.47.0, Dart 3.13.0): `flutter analyze` passou, os 44 testes passaram, e `flutter build apk --release` gerou o APK de 57.7 MB em `resimilar-teste-santos.apk`. O lockfile foi resolvido pelo SDK 3.47 sem ampliar as faixas declaradas no `pubspec.yaml`.
 
-Neste ambiente macOS 13, o SDK Flutter 3.47.0 instalado não inicia porque requer macOS 14. O APK `resimilar-teste-santos.apk` foi gerado com Flutter 3.35.7 para teste local e ainda precisa ser recompilado em Flutter 3.47 stable antes da entrega oficial.
+O host macOS 13.7.1 não executa Flutter 3.47 diretamente; o container Linux foi usado para cumprir a versão exigida. Os resultados e saídas completos estão em `docs/visual-evidence/flutter-3.47-docker-validation.txt` e `docs/visual-evidence/flutter-3.47-docker-apk-build.txt`.
 
 ## Horas gastas
 

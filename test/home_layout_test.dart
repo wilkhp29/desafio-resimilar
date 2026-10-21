@@ -17,6 +17,15 @@ import 'package:resimilar_challenge/presentation/shared/widgets.dart';
 import 'package:resimilar_challenge/presentation/auth/widgets/otp_code_input.dart';
 
 class _MemoryDatabase extends LocalDatabase {
+  final List<Map<String, dynamic>> writtenAnswers = [];
+
+  @override
+  Future<void> saveAnswers(List<dynamic> answers) async {
+    writtenAnswers
+      ..clear()
+      ..addAll(answers.cast<Map<String, dynamic>>());
+  }
+
   @override
   Future<List<Map<String, dynamic>>> queuedChanges() async => [];
 
@@ -31,29 +40,51 @@ class _MemoryDatabase extends LocalDatabase {
 }
 
 class _HomeRepository extends ResimilarRepository {
-  _HomeRepository({bool hasSuggestion = false, bool hasPhotos = false})
-    : _hasSuggestion = hasSuggestion,
-      _hasPhotos = hasPhotos,
-      super(ApiClient(), SessionStore(), _MemoryDatabase());
+  _HomeRepository({
+    bool hasSuggestion = false,
+    bool hasPhotos = false,
+    this.pendingStep,
+    this.pendingDecision = 'pass',
+  }) : _hasSuggestion = hasSuggestion,
+       _hasPhotos = hasPhotos,
+       super(ApiClient(), SessionStore(), _MemoryDatabase());
 
+  final String? pendingStep;
+  final String pendingDecision;
   final bool _hasSuggestion;
   final bool _hasPhotos;
+  final List<Map<String, dynamic>> queuedWrites = [];
+
+  @override
+  Future<void> queueAnswer(String code, Map<String, dynamic> fields) async {
+    queuedWrites.add({'code': code, ...fields});
+  }
 
   @override
   Stream<List<ConnectivityResult>> get connectivityChanges => Stream.empty();
 
   @override
-  Future<Map<String, dynamic>> state() async => {
-    'state': _hasSuggestion ? 'suggestion' : 'wait_next_round',
-    if (!_hasSuggestion) ...{
-      'next_round_at': '2026-10-20T08:00:00-03:00',
-      'people_nearby': [
-        {'radius_km': 30, 'people': 5},
-        {'radius_km': 100, 'people': 100},
-        {'radius_km': 1000, 'people': 500},
-      ],
-    },
-  };
+  Future<Map<String, dynamic>> state() async => pendingStep != null
+      ? {
+          'state': 'pending_step',
+          'pending': {
+            'pair_id': 'pair-1',
+            'decision': pendingDecision,
+            'step': pendingStep,
+            'person': {'name': 'Roberto'},
+          },
+        }
+      : {
+          'state': _hasSuggestion ? 'suggestion' : 'wait_next_round',
+          if (!_hasSuggestion) ...{
+            'next_round_at': '2026-10-20T08:00:00-03:00',
+            'people_nearby': [
+              {'radius_km': 30, 'people': 5},
+              {'radius_km': 100, 'people': 100},
+              {'radius_km': 1000, 'people': 500},
+            ],
+          },
+        };
 
   @override
   Future<Map<String, dynamic>> suggestion() async => {
@@ -87,24 +118,38 @@ class _HomeRepository extends ResimilarRepository {
     'indicators': {'compatibility': 81, 'similarity': 79},
     'items': [
       {
-        'label': 'Como é o seu horário?',
-        'their_value': {'display': 'Acordo cedo'},
-        'you_accept': {'display': 'Acordo cedo, depende do dia'},
+        'label': 'Procurando por',
+        'their_value': {'display': 'Relacionamento sério'},
+        'you_accept': {'display': 'Relacionamento sério ou algo leve'},
         'diverges': false,
         'dealbreaker': false,
       },
       {
-        'label': 'Onde você se vê morando daqui a cinco anos?',
-        'their_value': {'display': 'Interior'},
-        'you_accept': {'display': 'Interior ou tanto faz'},
-        'diverges': false,
+        'label': 'Fuma?',
+        'their_value': {'display': 'Sim'},
+        'you_accept': {'display': 'Não'},
+        'diverges': true,
         'dealbreaker': true,
       },
       {
-        'label': 'Que tipo de viagem você mais gosta de fazer?',
-        'their_value': {'display': 'Acampamento'},
-        'you_accept': {'display': 'Montanha, praia ou cidade'},
-        'diverges': true,
+        'label': 'Tem filhos?',
+        'their_value': {'display': 'Não'},
+        'you_accept': {'display': 'Sim ou não'},
+        'diverges': false,
+        'dealbreaker': false,
+      },
+      {
+        'label': 'Quantos filhos quer ter?',
+        'their_value': {'display': '2'},
+        'you_accept': {'display': '0, 1 ou 2'},
+        'diverges': false,
+        'dealbreaker': false,
+      },
+      {
+        'label': 'Altura',
+        'their_value': {'display': '1,78 m'},
+        'you_accept': {'display': 'Acima de 1,70 m'},
+        'diverges': false,
         'dealbreaker': false,
       },
     ],
@@ -153,10 +198,23 @@ class _HomeRepository extends ResimilarRepository {
     ],
     'items': [
       {
+        'code': 'searching',
+        'category': 'habits',
+        'label': 'Procurando por',
+        'position': 1,
+        'type': 'multiple_choice',
+        'options': [
+          {'code': 'serious', 'label': 'Relacionamento sério'},
+          {'code': 'light', 'label': 'Algo leve'},
+          {'code': 'unsure', 'label': 'Ainda não sei'},
+        ],
+        'hideable': true,
+      },
+      {
         'code': 'exercise',
         'category': 'habits',
         'label': 'Pratica exercício?',
-        'position': 1,
+        'position': 2,
         'type': 'single_choice',
         'options': [
           {'code': 'no', 'label': 'Não'},
@@ -165,11 +223,38 @@ class _HomeRepository extends ResimilarRepository {
         ],
         'hideable': true,
       },
+      {
+        'code': 'children',
+        'category': 'habits',
+        'label': 'Tem filhos?',
+        'position': 3,
+        'type': 'single_choice',
+        'options': [
+          {'code': 'no', 'label': 'Não'},
+          {'code': 'yes', 'label': 'Sim'},
+        ],
+        'hideable': true,
+      },
+      {
+        'code': 'height',
+        'category': 'habits',
+        'label': 'Altura',
+        'position': 4,
+        'type': 'numeric',
+        'min': 1.4,
+        'max': 2.1,
+        'step': 0.01,
+        'unit': 'm',
+        'hideable': true,
+      },
     ],
     'report_reasons': [
       {'code': 'fake', 'label': 'Perfil falso'},
       {'code': 'abuse', 'label': 'Fora das regras do aplicativo'},
       {'code': 'offensive', 'label': 'Conteúdo ofensivo'},
+    ],
+    'suggestion_reasons': [
+      {'code': 'missing', 'label': 'Senti falta de alguma preferência'},
     ],
     'decision_reasons': {
       'meet': [
@@ -187,10 +272,141 @@ class _HomeRepository extends ResimilarRepository {
   };
 
   @override
-  Future<List<Map<String, dynamic>>> answers() async => [];
+  Future<List<Map<String, dynamic>>> answers() async => [
+    {
+      'code': 'searching',
+      'self': ['serious'],
+      'accepted': ['serious', 'light'],
+      'dealbreaker': false,
+      'hidden': false,
+    },
+    {
+      'code': 'exercise',
+      'self': ['no'],
+      'accepted': ['no', 'sometimes', 'always'],
+      'dealbreaker': false,
+      'hidden': false,
+    },
+    {
+      'code': 'children',
+      'self': ['no'],
+      'accepted': ['no'],
+      'dealbreaker': true,
+      'hidden': false,
+    },
+    {
+      'code': 'height',
+      'self': 1.65,
+      'accepted': {'min': 1.55, 'max': 1.80},
+      'dealbreaker': false,
+      'hidden': false,
+    },
+  ];
 }
 
 void main() {
+  testWidgets('PillTabs maps visual icon slots to logical destinations', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(393, 852);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    var selectedIndex = 0;
+    final changes = <int>[];
+    const icons = [
+      PhosphorIconsRegular.identificationCard,
+      PhosphorIconsRegular.chartBar,
+      PhosphorIconsRegular.slidersHorizontal,
+      PhosphorIconsRegular.article,
+      PhosphorIconsRegular.listChecks,
+      PhosphorIconsRegular.penNib,
+      PhosphorIconsRegular.gift,
+      PhosphorIconsRegular.prohibit,
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => PillTabs(
+              key: const ValueKey('find-top-tabs'),
+              labels: const [
+                'Geral',
+                'Indicadores',
+                'Características',
+                'Denunciar e bloquear',
+              ],
+              icons: icons,
+              visualTabIndices: const [0, 1, 2, 7],
+              index: selectedIndex,
+              onChanged: (index) {
+                changes.add(index);
+                setState(() => selectedIndex = index);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.byKey(const ValueKey('top-tab-selection-shape')),
+      findsOneWidget,
+    );
+    for (var slot = 0; slot < icons.length; slot++) {
+      expect(find.byKey(ValueKey('top-tab-icon-$slot')), findsOneWidget);
+    }
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('find-top-tabs')),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Semantics && widget.properties.button == true,
+        ),
+      ),
+      findsNWidgets(4),
+    );
+    for (final label in [
+      'Geral',
+      'Indicadores',
+      'Características',
+      'Denunciar e bloquear',
+    ]) {
+      final targetSemantics = find.descendant(
+        of: find.byKey(const ValueKey('find-top-tabs')),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              widget.properties.button == true &&
+              widget.properties.label == label,
+        ),
+      );
+      final target = tester.getRect(targetSemantics);
+      expect(target.width, greaterThanOrEqualTo(48));
+      expect(target.height, greaterThanOrEqualTo(48));
+    }
+
+    await tester.tap(
+      find.byKey(const ValueKey('top-tab-icon-4')),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    expect(changes, isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('top-tab-icon-7')));
+    await tester.pumpAndSettle();
+    expect(changes, [3]);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label == 'Denunciar e bloquear' &&
+            widget.properties.selected == true,
+      ),
+      findsOneWidget,
+    );
+  });
+
   setUpAll(() async {
     await initializeDateFormatting('pt_BR');
     final figtree = FontLoader('Figtree')
@@ -406,7 +622,7 @@ void main() {
     expect(fade.opacity.value, 1);
     expect(notch.duration, Duration.zero);
     expect(notch.width, 58);
-    expect(notch.height, 67);
+    expect(notch.height, 60.5);
     expect(iconTransition.duration, Duration.zero);
   });
 
@@ -511,7 +727,7 @@ void main() {
   });
 
   testWidgets(
-    'Find renders exactly four interactive tabs from the shared tab rail',
+    'Find preserves eight visual icons with four interactive destinations',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(393, 852);
@@ -537,15 +753,26 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('top-tab-label-rail')), findsOneWidget);
+      for (var slot = 0; slot < 8; slot++) {
+        expect(find.byKey(ValueKey('top-tab-icon-$slot')), findsOneWidget);
+      }
       expect(
         find.descendant(
-          of: find.byType(PillTabs),
+          of: find.byKey(const ValueKey('find-top-tabs')),
           matching: find.byWidgetPredicate(
             (widget) => widget is Semantics && widget.properties.button == true,
           ),
         ),
         findsNWidgets(4),
       );
+
+      for (final slot in [3, 4, 5, 6]) {
+        await tester.tapAt(
+          tester.getCenter(find.byKey(ValueKey('top-tab-icon-$slot'))),
+        );
+        await tester.pumpAndSettle();
+        expect(selected('Geral'), findsOneWidget);
+      }
 
       await tester.tap(find.bySemanticsLabel('Indicadores'));
       await tester.pumpAndSettle();
@@ -588,7 +815,7 @@ void main() {
       lessThanOrEqualTo(28),
     );
     final acceptanceText = find.text('Fora do que você aceita');
-    final acceptedValue = find.text('Interior ou tanto faz');
+    final acceptedValue = find.text('Não').first;
     expect(
       tester.getTopLeft(acceptanceText).dy,
       greaterThan(tester.getTopLeft(acceptedValue).dy),
@@ -597,22 +824,17 @@ void main() {
       find.byKey(const ValueKey('main-bottom-navigation')),
       matchesGoldenFile('goldens/find_internal_characteristics_phone.png'),
     );
-    await tester.drag(
-      find.text('Onde você se vê morando daqui a cinco anos?'),
-      const Offset(0, -420),
-    );
+    await tester.drag(find.text('Fuma?'), const Offset(0, -420));
     await tester.pumpAndSettle();
     final characteristicsScrollPosition = tester
-        .getTopLeft(find.text('Que tipo de viagem você mais gosta de fazer?'))
+        .getTopLeft(find.text('Altura'))
         .dy;
     await tester.tap(find.bySemanticsLabel('Indicadores').first);
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Características').first);
     await tester.pumpAndSettle();
     expect(
-      tester
-          .getTopLeft(find.text('Que tipo de viagem você mais gosta de fazer?'))
-          .dy,
+      tester.getTopLeft(find.text('Altura')).dy,
       closeTo(characteristicsScrollPosition, 1),
       reason: 'alternar subabas deve preservar a posição de rolagem',
     );
@@ -697,6 +919,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('captures profile characteristics at the reference viewport', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(786, 3246);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final repository = _HomeRepository(hasSuggestion: true);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: HomeScreen(repository: repository, onLoggedOut: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Meu perfil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Características').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sem restrições'), findsOneWidget);
+    expect(find.text('Às vezes'), findsOneWidget);
+    expect(find.text('__all__'), findsNothing);
+
+    await expectLater(
+      find.byKey(const ValueKey('main-bottom-navigation')),
+      matchesGoldenFile(
+        'goldens/profile_internal_characteristics_reference.png',
+      ),
+    );
+
+    await tester.tap(find.text('Sem restrições'));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('accepted-exercise-no')));
+    await tester.pump();
+    expect(repository.queuedWrites.single, {
+      'code': 'exercise',
+      'accepted': ['sometimes', 'always'],
+    });
+    expect(repository.queuedWrites.single.values, isNot(contains('__all__')));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('captures every Find subtab across responsive sizes', (
     tester,
   ) async {
@@ -748,6 +1014,54 @@ void main() {
     }
   });
 
+  testWidgets('captures post-decision Find states across responsive sizes', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final viewports = [
+      (name: 'phone', size: const Size(375, 812)),
+      (name: 'tablet', size: const Size(768, 1024)),
+      (name: 'desktop', size: const Size(1440, 900)),
+    ];
+    final states = [
+      (name: 'step2', step: 'step2', decision: 'meet'),
+      (name: 'meet_reasons', step: 'reasons', decision: 'meet'),
+      (name: 'pass_reasons', step: 'reasons', decision: 'pass'),
+    ];
+
+    for (final viewport in viewports) {
+      tester.view.physicalSize = viewport.size;
+      for (final state in states) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: HomeScreen(
+              key: ValueKey<String>('pending-${state.name}-${viewport.name}'),
+              repository: _HomeRepository(
+                pendingStep: state.step,
+                pendingDecision: state.decision,
+              ),
+              onLoggedOut: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('top-tab-label-rail')), findsNothing);
+        expect(
+          find.byKey(const ValueKey('main-bottom-navigation')),
+          findsOneWidget,
+        );
+        await expectLater(
+          find.byKey(const ValueKey('main-bottom-navigation')),
+          matchesGoldenFile('goldens/find_${state.name}_${viewport.name}.png'),
+        );
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
+
   testWidgets('matches the Find header and General profile composition', (
     tester,
   ) async {
@@ -787,7 +1101,7 @@ void main() {
     expect(
       find
           .descendant(
-            of: find.byType(PillTabs),
+            of: find.byKey(const ValueKey('find-top-tabs')),
             matching: find.byWidgetPredicate(
               (widget) =>
                   widget is Semantics && widget.properties.button == true,
@@ -796,10 +1110,7 @@ void main() {
           .evaluate(),
       hasLength(4),
     );
-    expect(
-      find.byKey(const ValueKey('find-current-tab-label')),
-      findsOneWidget,
-    );
+    expect(find.text('Geral'), findsOneWidget);
 
     final bio = find.text(
       'Gosto de caminhar, cozinhar e de conversas sem pressa.',
@@ -898,10 +1209,7 @@ void main() {
     for (final label in ['Não é para mim', 'Quero Te Conhecer']) {
       expect(find.text(label), findsOneWidget);
       expect(
-        find.ancestor(
-          of: find.text(label),
-          matching: find.byType(FittedBox),
-        ),
+        find.ancestor(of: find.text(label), matching: find.byType(FittedBox)),
         findsOneWidget,
       );
     }
@@ -934,10 +1242,7 @@ void main() {
       final labelText = tester.widget<Text>(find.text(label));
       expect(labelText.maxLines, 2);
       expect(
-        find.ancestor(
-          of: find.text(label),
-          matching: find.byType(FittedBox),
-        ),
+        find.ancestor(of: find.text(label), matching: find.byType(FittedBox)),
         findsNothing,
       );
     }

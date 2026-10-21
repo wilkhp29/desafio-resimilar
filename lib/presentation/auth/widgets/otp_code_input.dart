@@ -24,8 +24,10 @@ class OtpCodeInput extends StatelessWidget {
     builder: (context, constraints) {
       final preferredGap = AppSpace.spaceXs;
       final width =
-          ((constraints.maxWidth - preferredGap * (length - 1)) / length)
-              .clamp(0.0, 60.0);
+          ((constraints.maxWidth - preferredGap * (length - 1)) / length).clamp(
+            0.0,
+            60.0,
+          );
       final gap = length > 1
           ? (constraints.maxWidth - width * length) / (length - 1)
           : 0.0;

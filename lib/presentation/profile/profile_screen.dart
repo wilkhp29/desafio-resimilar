@@ -41,6 +41,7 @@ class ProfileScreenState extends State<ProfileScreen> {
   bool _syncing = false;
   int _tab = 0;
   String? _focusCode;
+  final Set<String> _expandedAcceptedOptions = {};
   bool _editingLocked = false;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   Timer? _syncDebounce;
@@ -440,8 +441,15 @@ class ProfileScreenState extends State<ProfileScreen> {
                   labels: const ['Geral', 'Características'],
                   icons: const [
                     PhosphorIconsRegular.identificationCard,
+                    PhosphorIconsRegular.chartBar,
                     PhosphorIconsRegular.slidersHorizontal,
+                    PhosphorIconsRegular.article,
+                    PhosphorIconsRegular.listChecks,
+                    PhosphorIconsRegular.penNib,
+                    PhosphorIconsRegular.gift,
+                    PhosphorIconsRegular.prohibit,
                   ],
+                  visualTabIndices: const [0, 2],
                   index: _tab,
                   onChanged: (value) => setState(() => _tab = value),
                 ),
@@ -599,27 +607,11 @@ class ProfileScreenState extends State<ProfileScreen> {
   );
 
   Widget _characteristics() {
-    final categories =
-        (_catalog?['categories'] as List? ?? const [])
-            .cast<Map<String, dynamic>>()
-          ..sort(
-            (a, b) => (a['position'] as num).compareTo(b['position'] as num),
-          );
     final items =
         (_catalog?['items'] as List? ?? const []).cast<Map<String, dynamic>>()
           ..sort(
             (a, b) => (a['position'] as num).compareTo(b['position'] as num),
           );
-    final answeredCount = items
-        .where(
-          (item) => _answers.any(
-            (answer) =>
-                answer['code'] == item['code'] &&
-                answer['self'] != null &&
-                answer['accepted'] != null,
-          ),
-        )
-        .length;
     final dealbreakerCount = _answers
         .where((answer) => answer['dealbreaker'] == true)
         .length;
@@ -628,7 +620,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     final warningEvery =
         (_config['dealbreaker_warning_every'] as num?)?.toInt() ?? 2;
     return ListView(
-      padding: const EdgeInsets.all(AppSpace.spaceMd),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.spaceMd),
       children: [
         Text(
           'Características e preferências',
@@ -639,11 +631,6 @@ class ProfileScreenState extends State<ProfileScreen> {
           'Conte um pouco sobre você e o que procura.',
           style: AppType.styles['text-body-sm'],
         ),
-        const SizedBox(height: AppSpace.spaceSm),
-        Text(
-          '$answeredCount de ${items.length} respondidas',
-          style: AppType.styles['text-body-strong'],
-        ),
         if (dealbreakerCount >= warningFrom &&
             (dealbreakerCount - warningFrom) % warningEvery == 0)
           const Padding(
@@ -652,19 +639,27 @@ class ProfileScreenState extends State<ProfileScreen> {
               message: 'Você marcou vários itens como inegociáveis.',
             ),
           ),
-        for (final category in categories) ...[
+        for (final item in items)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpace.spaceMd),
-            child: SectionTitle(category['label'].toString()),
+            padding: const EdgeInsets.only(bottom: AppSpace.spaceSm),
+            child: _itemCard(item),
           ),
-          for (final item in items.where(
-            (item) => item['category'] == category['code'],
-          ))
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpace.spaceSm),
-              child: _itemCard(item),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.spaceMd,
+            AppSpace.spaceSm,
+            AppSpace.spaceMd,
+            AppSpace.spaceLg,
+          ),
+          child: TextButton.icon(
+            onPressed: () => widget.onGoFind(),
+            iconAlignment: IconAlignment.end,
+            icon: const Icon(Icons.chevron_right),
+            label: const Text(
+              'Sentiu falta de alguma preferência? Sugira aqui',
             ),
-        ],
+          ),
+        ),
         if (_catalog == null)
           const InlineNotice(
             message: 'O catálogo ainda não foi carregado neste aparelho.',
@@ -689,6 +684,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     return Container(
       key: _itemKeys.putIfAbsent(code, GlobalKey.new),
       child: SurfaceCard(
+        padding: AppSpace.spaceSm,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -844,27 +840,40 @@ class ProfileScreenState extends State<ProfileScreen> {
               Wrap(
                 spacing: AppSpace.spaceXs,
                 runSpacing: AppSpace.spaceXs,
-                children: options.map((option) {
-                  final selected = acceptedValues.contains(option['code']);
-                  return FilterChip(
-                    label: Text(option['label'].toString()),
-                    selected: selected,
-                    onSelected: (value) {
-                      final values = [...acceptedValues];
-                      value == true
-                          ? values.add(option['code'])
-                          : values.remove(option['code']);
-                      _saveChange(code, {'accepted': values});
-                    },
-                    selectedColor: AppColors.colorContentDefault,
-                    checkmarkColor: AppColors.colorContentInverse,
-                    labelStyle: AppType.styles['text-body-sm']?.copyWith(
-                      color: selected
-                          ? AppColors.colorContentInverse
-                          : AppColors.colorContentDefault,
-                    ),
-                  );
-                }).toList(),
+                children:
+                    _acceptedOptions(
+                      options,
+                      acceptedValues,
+                      expanded: _expandedAcceptedOptions.contains(code),
+                    ).map((option) {
+                      final allSelected = option['code'] == '__all__';
+                      final selected =
+                          allSelected ||
+                          acceptedValues.contains(option['code']);
+                      return FilterChip(
+                        key: ValueKey('accepted-$code-${option['code']}'),
+                        label: Text(option['label'].toString()),
+                        selected: selected,
+                        onSelected: (value) {
+                          if (allSelected) {
+                            setState(() => _expandedAcceptedOptions.add(code));
+                            return;
+                          }
+                          final values = [...acceptedValues];
+                          value == true
+                              ? values.add(option['code'])
+                              : values.remove(option['code']);
+                          _saveChange(code, {'accepted': values});
+                        },
+                        selectedColor: AppColors.colorContentDefault,
+                        checkmarkColor: AppColors.colorContentInverse,
+                        labelStyle: AppType.styles['text-body-sm']?.copyWith(
+                          color: selected
+                              ? AppColors.colorContentInverse
+                              : AppColors.colorContentDefault,
+                        ),
+                      );
+                    }).toList(),
               ),
             if (item['hideable'] == true)
               SwitchListTile(
@@ -877,6 +886,22 @@ class ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
     );
+  }
+
+  List<Map<String, dynamic>> _acceptedOptions(
+    List<Map<String, dynamic>> options,
+    List<dynamic> acceptedValues, {
+    required bool expanded,
+  }) {
+    if (options.isNotEmpty &&
+        !expanded &&
+        acceptedValues.length == options.length &&
+        options.every((option) => acceptedValues.contains(option['code']))) {
+      return [
+        {'code': '__all__', 'label': 'Sem restrições'},
+      ];
+    }
+    return options;
   }
 }
 
@@ -896,6 +921,14 @@ class _NumericFields extends StatefulWidget {
 }
 
 class _NumericFieldsState extends State<_NumericFields> {
+  String _format(num value, double step) {
+    final stepText = step.toString();
+    final decimals = stepText.contains('.')
+        ? stepText.split('.').last.length
+        : 0;
+    return value.toStringAsFixed(decimals).replaceFirst(RegExp(r'\.0+$'), '');
+  }
+
   @override
   Widget build(BuildContext context) {
     final minimum = (widget.item['min'] as num?)?.toDouble() ?? 0;
@@ -923,7 +956,7 @@ class _NumericFieldsState extends State<_NumericFields> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${range.start.round()} – ${range.end.round()} ${widget.item['unit'] ?? ''}',
+            '${_format(range.start, step ?? 1)}–${_format(range.end, step ?? 1)} ${widget.item['unit'] ?? ''}',
             style: AppType.styles['text-body-strong'],
           ),
           RangeSlider(
@@ -932,10 +965,7 @@ class _NumericFieldsState extends State<_NumericFields> {
             divisions: divisions,
             values: range,
             onChanged: (value) => widget.onChanged({
-              'accepted': {
-                'min': value.start.round(),
-                'max': value.end.round(),
-              },
+              'accepted': {'min': value.start, 'max': value.end},
             }),
           ),
         ],
@@ -947,7 +977,7 @@ class _NumericFieldsState extends State<_NumericFields> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${value.round()} ${widget.item['unit'] ?? ''}',
+          '${_format(value, step ?? 1)} ${widget.item['unit'] ?? ''}',
           style: AppType.styles['text-body-strong'],
         ),
         Slider(
@@ -955,7 +985,7 @@ class _NumericFieldsState extends State<_NumericFields> {
           max: maximum,
           divisions: divisions,
           value: value,
-          onChanged: (next) => widget.onChanged({'self': next.round()}),
+          onChanged: (next) => widget.onChanged({'self': next}),
         ),
       ],
     );

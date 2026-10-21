@@ -1,40 +1,51 @@
 # Auditoria visual após ajustes
 
-Data: 2026-10-20  
-Escopo: superfícies do desafio Flutter; animações permanecem como estavam.
+Data: 2026-10-21
+Escopo: telas do desafio Flutter, incluindo abas superiores, conteúdo de Encontrar e Meu Perfil. A navegação inferior foi preservada.
 
-## Evidência
+## Critérios e resultado
 
-- `flutter test --update-goldens`: PASS (35 testes, incluindo screenshots, tab states e redução de movimento).
-- `flutter analyze`: PASS (sem issues).
-- `git diff --check`: PASS.
-- Goldens usam `AppTheme.light` de produção em 375 px (phone), 768 px (tablet) e 1440 px (desktop), além de 393 × 1213 px para Características.
-- Capturas Android atuais em `android-emulator-find-general-after.png` e `android-emulator-find-characteristics-after.png`: viewport 786 × 1704 px (393 × 852 dp), app de preview com fixture local/fictícia, sem chamada ao backend.
-- `compare-characteristics-android.png` compara a mesma largura e estado: referência kit recortada ao viewport de 852 dp e captura do emulador ao lado. O recorte da referência é indicado; sua barra inferior aparece mais abaixo porque o artboard de design é 1213 dp de altura.
-- `compare-decision-buttons-android.png` compara a zona dos botões de decisão nas referências e na captura atual; ambos os rótulos cabem em uma linha.
-- Captura de build debug mostra a faixa DEBUG; é artefato do modo de execução, não parte do layout final de release.
+- O menu superior deve formar um único trilho branco com a bolha selecionada elevada, ombros côncavos e transição horizontal animada.
+- Encontrar deve manter oito ícones visuais e somente quatro destinos interativos; Meu Perfil mantém duas abas.
+- Nenhum arquivo da navegação inferior (`home_screen.dart`) foi alterado nesta rodada.
+- As telas do kit devem permanecer utilizáveis em 375, 768 e 1440 dp, sem overflow, com alvos de toque adequados, semântica de seleção e respeito à redução de movimento.
 
-## Ajustes comprovados
+Resultado: testes automatizados e goldens cobrem os três breakpoints, quatro abas de Encontrar, os três estados pós-decisão e as telas de autenticação/atualização. Capturas reais do simulador iOS e do emulador Android confirmam o menu novo em Encontrar/Geral. A captura Android foi feita em 1080 × 2400 px, densidade 420 dpi (aprox. 411 × 914 dp), com o APK debug 1.0.0 (4005).
 
-- Tema de captura deriva do tema completo de produção, evitando falsos desvios anteriores em cores, tipografia, campos e botões.
-- Encontrar e Meu Perfil preservam a área de mídia quando a pessoa não tem fotos, usando placeholder tokenizado.
-- Cabeçalho de Características usa `text-title-md` para caber em uma linha no viewport 393 dp, como na referência; rótulos de comparação usam token semibold.
-- Em divergências, cartão conserva título e valores primeiro e aviso ao final; aviso usa ícone de alerta, fundo de atenção e texto forte do kit.
-- Botões de decisão em Encontrar/Geral usam rótulo semibold em uma linha, foreground navy no botão outlined e alvos mínimos de 48 dp; o teste verifica linha e altura.
-- Denunciar e bloquear remove cartão envolvente extra; bloqueio usa checkbox circular. Chips do perfil usam formato pílula.
-- Moldura de estados não inclui cartão adicional. Placeholder de logotipo usa token tipográfico.
-- Nenhuma curva ou duração de transição foi modificada.
+## Evidências
 
-## Critique e audit Impeccable (Android)
+- Flutter 3.47.0 / Dart 3.13.0 em Docker Linux: `flutter test --update-goldens`: PASS; suíte completa: 44 testes PASS, incluindo os quatro destinos Encontrar, os três estados pós-decisão, auth/atualização e breakpoints 375/768/1440 dp.
+- Os goldens adicionais ficam em `test/goldens/find_step2_*`, `find_meet_reasons_*` e `find_pass_reasons_*`.
+- Flutter 3.47.0 em Docker: `flutter analyze`: PASS (sem issues), `dart format --set-exit-if-changed` nos arquivos alterados: PASS. O lockfile resolveu sete dependências transitivas já permitidas pelas constraints existentes.
+- `flutter build apk --release`: PASS no mesmo container, APK de 57.7 MB. Copiado para `resimilar-teste-santos.apk`. Saída integral de testes/análise e build está em `flutter-3.47-docker-validation.txt` e `flutter-3.47-docker-apk-build.txt`.
+- Captura atual do simulador iOS: `ios-find-general-menu-after.png`, iPhone 15 Simulator, 1179 × 2556 px (393 × 852 pt), build 1.0.0 (5). Mostra Encontrar/Geral autenticado e o menu superior atualizado.
+- Captura atual do emulador Android: `android-emulator-find-general-menu-current.png`, 1080 × 2400 px (aprox. 411 × 914 dp, density 420 dpi). Mostra Encontrar/Geral, oito ícones no menu superior e o menu inferior. A captura anterior `android-emulator-find-general-after.png` não representa o menu atualizado.
+- A referência `challenge_kit/telas/2.2.0.0#1.png` mede 786 × 2114 px (393 × 1057 dp a 2x). A captura Android tem viewport diferente e conteúdo dinâmico; ela confirma implementação no dispositivo, mas não é comparação pixel a pixel direta da tela completa.
+- Goldens são renderizações reais do Flutter test renderer usando `AppTheme.light`; não são capturas de dispositivos físicos.
 
-- Critique: a hierarquia do conteúdo estava demasiado grande no título de Características, a ordem do aviso quebrava a leitura do cartão e os rótulos dos botões quebravam linha/foreground. As capturas confirmam as correções; início do conteúdo, cartões, alerta e ações seguem mais de perto o kit.
-- Audit: goldens cobrem 375/768/1440 px; testes verificam seleção, redução de movimento, semântica e alvos de toque; captura atual verifica safe areas Android sem teclado e sem corte horizontal visível. O conteúdo do app permanece rolável, como no kit longo.
-- A CLI Impeccable deste runtime não reconhece comandos `critique` e `audit`; avaliação manual feita com guias nativos da skill, sem alegar execução automatizada.
+## Revisão Impeccable aplicada
 
-## Limites restantes
+- Contexto nativo Android carregado para o alvo de Find. As referências nativas foram lidas; detector web foi marcado N/A por ser Flutter nativo.
+- Critique visual: a silhueta do menu usa um único painter para o trilho e a bolha elevada; ícone ativo e rótulo compartilham posição lógica, e a mudança de aba anima a forma. As capturas iOS e Android atuais confirmam a composição nos dois runtimes.
+- Audit de código: os destinos mantêm rótulos e estado selecionado na semântica; alvos interativos têm 48 dp; slots decorativos ficam fora da árvore semântica e não recebem toque. Há teste para animação, redução de movimento e mapeamento dos oito slots aos quatro destinos.
+- A revisão por imagem foi feita nos simuladores iOS e Android e nos goldens Flutter. Não foram exercitados TalkBack/VoiceOver. Android e iOS são simuladores, não aparelhos físicos.
 
-- Conteúdo, quantidade de itens/categorias, fotos, motivos e estados vêm do servidor. Capturas de emulador usam fixture local e não validam payloads reais.
-- A captura física é Android em debug; status/navigation bars e rasterização mudam por plataforma. Não há captura iOS atual nesta rodada.
-- As telas de 768 e 1440 px são Flutter test-renderer goldens, não dispositivos físicos.
-- A barra superior do desafio usa quatro abas, conforme a regra da variante, enquanto algumas imagens do produto completo mostram oito; essa diferença é intencional.
-- Não declarar fidelidade perfect-pixel universal: há conteúdo dinâmico e diferença de sistema operacional/viewport.
+## Outras telas revistas
+
+- Encontrar: espera, Geral, Indicadores, Características e Denunciar e bloquear têm goldens existentes em telefone/tablet/desktop; pós-decisão agora inclui passo 2 e os motivos para “conhecer” e “dispensar”.
+- Meu Perfil: Geral e Características são cobertos em goldens; o menu superior compartilhado também preserva duas abas.
+- Autenticação por telefone, código e atualização obrigatória têm cobertura responsiva nos testes existentes.
+- A tela de perfil usa dados fictícios do fixture. Fotos, itens de catálogo, categorias, motivos e datas continuam dependendo dos dados reais do servidor.
+
+## Limites conhecidos
+
+- 768 e 1440 dp são breakpoints do Flutter test renderer; falta inspeção visual em aparelhos/tablets físicos.
+- O host executa macOS 13.7.1. Flutter 3.47 foi validado em container Linux; iOS não pode ser compilado no container e a captura do iPhone continua sendo a build de Simulator 1.0.0 (5). As capturas de aparelho são evidência visual, enquanto os goldens Flutter 3.47 são o baseline automatizado atual.
+- Dados dinâmicos e diferenças entre sistemas operacionais impedem declarar equivalência universal pixel a pixel.
+
+## Revalidação com ambiente limpo — 2026-10-21
+
+- Antes da revalidação, `flutter clean` removeu `build/`, `.dart_tool/` e arquivos gerados do Flutter. Os testes foram executados no container `resimilar-flutter:3.47.0`, com Flutter 3.47.0, Dart 3.13.0 e engine `59d54a2b2896a6bbf356c94b7fac7b9e235bdacd`, usando um cache Pub recém-criado.
+- `flutter pub get` atualizou sete dependências transitivas no `pubspec.lock`; em seguida, os goldens foram regenerados com `flutter test --update-goldens` e revalidados sem atualização. As duas execuções passaram com 49 testes; `flutter analyze` não encontrou issues e `dart format --set-exit-if-changed lib/presentation/profile/profile_screen.dart` não alterou o arquivo.
+- Meu Perfil agora exibe as oito posições de ícone da barra superior; somente “Geral” e “Características” são destinos ativos. Os goldens de Perfil foram atualizados para 375×812, 768×1024 e 1440×900 dp. A suíte completa também compara as demais telas nesses breakpoints onde aplicável.
+- As comparações são determinísticas dentro do mesmo SDK, engine, lockfile, tema, escala de texto e viewport. Isso não garante pixels idênticos entre SDKs, renderizadores ou dispositivos diferentes.

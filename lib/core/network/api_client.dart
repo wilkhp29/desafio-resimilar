@@ -106,7 +106,7 @@ class ApiClient {
         await Future<void>.delayed(
           retrySeconds == null ? retryDelay : Duration(seconds: retrySeconds),
         );
-        return _send(
+        return await _send(
           method,
           path,
           bearer: bearer,

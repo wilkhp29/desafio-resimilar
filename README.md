@@ -77,15 +77,15 @@ O host macOS 13.7.1 não executa Flutter 3.47 diretamente; o container Linux foi
 
 O primeiro registro do projeto no histórico Git é de **19/10/2026 às 11:37 BRT** (`2be9ec5`). Até **21/10/2026 às 12:12 BRT**, passaram **48 h 35 min de calendário**. Esse intervalo inclui pausas e não representa horas efetivamente trabalhadas.
 
-A estimativa de esforço ativo registrada para o projeto é **12 horas**. O Git registra commits, mas não cronometra sessões; por isso, as 48 h 35 min são apenas o período transcorrido desde o primeiro commit, não uma medição de trabalho ativo.
+A estimativa de esforço ativo registrada para o projeto é **20 horas**, conforme informado pelo participante. O Git registra commits, mas não cronometra sessões; por isso, as 48 h 35 min são apenas o período transcorrido desde o primeiro commit, não uma medição de trabalho ativo.
 
 | Etapa | Horas |
 |---|---:|
 | Análise do projeto e do brief | 2 h |
 | Estruturação da arquitetura e planejamento | 2 h |
-| Codificação das funcionalidades | 6 h |
+| Codificação das funcionalidades | 14 h |
 | Testes, análise estática e ajustes | 2 h |
-| **Total** | **12 h** |
+| **Total** | **20 h** |
 
 ## Ferramentas de IA
 

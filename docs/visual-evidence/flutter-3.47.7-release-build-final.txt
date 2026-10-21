@@ -1,0 +1,18 @@
+Build Android release final — 2026-10-21
+
+Comando: ./tool/build_android.sh release
+Flutter stable: 3.47.7 (tag abaf9c523780a608bd46686fd5e53740a07077f8)
+Dependências: flutter pub get --enforce-lockfile
+Resultado: PASS
+
+Artefato: build/release-artifact/resimilar-teste-santos.apk
+Pacote: com.resimilar.app
+Versão: 1.0.0 (versionCode 1)
+Tamanho: aproximadamente 55 MB
+SHA-256: e29585d6356dd3a6540ef5f0d8c1273da2d4fb8689583c37801a27d385e0dcb9
+
+Smoke test: instalado no emulador Android 13 / API 33 com `adb install -r` (Success), aberto pelo launcher e observado ativo após a abertura. O logcat não continha fatal exception de `com.resimilar.app`. Captura: `android-emulator-final-release.png` (1080 × 2220 px).
+
+O script leu CANDIDATE_KEY do `.env` local ignorado pelo Git; nenhum valor da chave foi gravado neste relatório. O APK inclui as defines exigidas pelo desafio.
+
+Avisos não bloqueantes: a compilação alertou que as versões atuais do Gradle e dos plugins Android/Kotlin precisarão de atualização em versões futuras do Flutter. O build 3.47.7 terminou com sucesso.

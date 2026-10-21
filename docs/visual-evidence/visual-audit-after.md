@@ -20,6 +20,7 @@ Resultado: testes automatizados e goldens cobrem os três breakpoints, quatro ab
 - `flutter build apk --release`: PASS no mesmo container, APK de 57.7 MB. Copiado para `resimilar-teste-santos.apk`. Saída integral de testes/análise e build está em `flutter-3.47-docker-validation.txt` e `flutter-3.47-docker-apk-build.txt`.
 - Captura atual do simulador iOS: `ios-find-general-menu-after.png`, iPhone 15 Simulator, 1179 × 2556 px (393 × 852 pt), build 1.0.0 (5). Mostra Encontrar/Geral autenticado e o menu superior atualizado.
 - Captura atual do emulador Android: `android-emulator-find-general-menu-current.png`, 1080 × 2400 px (aprox. 411 × 914 dp, density 420 dpi). Mostra Encontrar/Geral, oito ícones no menu superior e o menu inferior. A captura anterior `android-emulator-find-general-after.png` não representa o menu atualizado.
+- Smoke test do APK release final Flutter 3.47.7: `android-emulator-final-release.png`, Android 13 / API 33, 1080 × 2220 px. `adb install -r` retornou `Success`; o pacote `com.resimilar.app` permaneceu ativo após abertura e o logcat não registrou fatal exception desse pacote.
 - A referência `challenge_kit/telas/2.2.0.0#1.png` mede 786 × 2114 px (393 × 1057 dp a 2x). A captura Android tem viewport diferente e conteúdo dinâmico; ela confirma implementação no dispositivo, mas não é comparação pixel a pixel direta da tela completa.
 - Goldens são renderizações reais do Flutter test renderer usando `AppTheme.light`; não são capturas de dispositivos físicos.
 

@@ -30,6 +30,7 @@ fi
 docker run --rm \
   -e BUILD_MODE="$BUILD_MODE" \
   -e FLUTTER_VERSION="$FLUTTER_VERSION" \
+  -v resimilar-flutter-3.47.7-cache:/sdks/flutter/bin/cache \
   -v resimilar-android-sdk-cache:/sdk-cache \
   -v resimilar-android-debug-signing:/root/.android \
   -v resimilar-gradle-cache:/root/.gradle \
@@ -52,6 +53,7 @@ docker run --rm \
       "Flutter $FLUTTER_VERSION "*) ;;
       *) printf "Versão Flutter incorreta: %s\n" "$flutter_version_line" >&2; exit 1 ;;
     esac
+    flutter pub get --enforce-lockfile
     flutter config --android-sdk /sdk-cache >/dev/null
     build_flutter_apk() {
       flutter build apk "$@" --no-pub \
